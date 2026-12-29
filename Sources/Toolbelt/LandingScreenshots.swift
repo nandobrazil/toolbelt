@@ -3,6 +3,7 @@ import SwiftUI
 
 enum OffscreenRendering {
     static var isActive = false
+    static var appearanceName = NSAppearance.Name.darkAqua
 
     static func background(material: NSVisualEffectView.Material) -> NSView {
         guard isActive else {
@@ -19,6 +20,7 @@ enum OffscreenRendering {
     }
 
     private static func solidColor(for material: NSVisualEffectView.Material) -> NSColor {
+        guard appearanceName == .darkAqua else { return NSColor(srgbRed: 0.965, green: 0.965, blue: 0.975, alpha: 0.98) }
         switch material {
         case .hudWindow: return NSColor(srgbRed: 0.13, green: 0.13, blue: 0.15, alpha: 0.96)
         case .menu: return NSColor(srgbRed: 0.17, green: 0.17, blue: 0.19, alpha: 0.98)
@@ -65,10 +67,26 @@ enum LandingScreenshots {
             written.append(name)
         }
 
-        save("clipboard-picker", snapshot(appKit: clipboardPicker(samples)))
-        save("window-switcher", snapshot(appKit: windowSwitcher(samples)))
-        save("belt-panel", snapshot(appKit: beltPanel(samples, includesUpdate: false)))
-        save("belt-panel-update", snapshot(appKit: beltPanel(samples, includesUpdate: true)))
+        for (suffix, appearance) in [("-light", NSAppearance.Name.aqua), ("", .darkAqua)] {
+            OffscreenRendering.appearanceName = appearance
+            application.appearance = NSAppearance(named: appearance)
+            save("clipboard-picker\(suffix)", snapshot(appKit: clipboardPicker(samples)))
+            save("window-switcher\(suffix)", snapshot(appKit: windowSwitcher(samples)))
+            save("belt-panel\(suffix)", snapshot(appKit: beltPanel(samples, includesUpdate: false)))
+            save("belt-panel-update\(suffix)", snapshot(appKit: beltPanel(samples, includesUpdate: true)))
+            save("monitor\(suffix)", snapshot(
+                swiftUI: MonitorView(selection: MonitorSelection(), model: monitorModel(samples), report: reportModel(samples)),
+                size: NSSize(width: 860, height: 1300),
+                trimsBottom: true
+            ))
+            let reportSelection = MonitorSelection()
+            reportSelection.tab = .report
+            save("monitor-report\(suffix)", snapshot(
+                swiftUI: MonitorView(selection: reportSelection, model: monitorModel(samples), report: reportModel(samples)),
+                size: NSSize(width: 860, height: 1100),
+                trimsBottom: true
+            ))
+        }
 
         let bridge = settingsBridge(samples)
         let updater = AppUpdater()
@@ -77,19 +95,6 @@ enum LandingScreenshots {
             let view = SettingsPage(section: section, settings: AppSettings.shared, bridge: bridge, updater: updater)
             let height = isAbout ? aboutPageHeight : settingsPageTallHeight
             save("settings-\(section.rawValue)", snapshot(swiftUI: view, size: NSSize(width: settingsPageWidth, height: height), trimsBottom: !isAbout))
-        }
-
-        for (suffix, appearance) in [("", NSAppearance.Name.darkAqua), ("-light", .aqua)] {
-            for (name, tab, height) in [("monitor", MonitorTab.live, 1300.0), ("monitor-report", .report, 1100.0)] {
-                let selection = MonitorSelection()
-                selection.tab = tab
-                save(name + suffix, snapshot(
-                    swiftUI: MonitorView(selection: selection, model: monitorModel(samples), report: reportModel(samples)),
-                    size: NSSize(width: 860, height: height),
-                    trimsBottom: true,
-                    appearance: appearance
-                ))
-            }
         }
 
         let welcome = WelcomeView(settings: AppSettings.shared, bridge: bridge, onFinish: {})
@@ -231,9 +236,15 @@ enum LandingScreenshots {
             return usages
         }
 
+        private var nextVersion: String {
+            let current = (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.0.0"
+            let parts = current.split(separator: ".").compactMap { Int($0) }
+            return parts.count == 3 ? "\(parts[0]).\(parts[1] + 1).0" : current
+        }
+
         var release: UpdateRelease {
             UpdateRelease(
-                version: "0.3.0",
+                version: nextVersion,
                 build: 52,
                 minimumSystemVersion: "14.0",
                 archiveURL: URL(string: "https://toolbelt.oconde.dev/download")!,
@@ -477,11 +488,10 @@ enum LandingScreenshots {
         return bitmap.representation(using: .png, properties: [:])
     }
 
-    private static func snapshot<Content: View>(swiftUI view: Content, size: NSSize, trimsBottom: Bool, appearance: NSAppearance.Name = .darkAqua) -> Data? {
+    private static func snapshot<Content: View>(swiftUI view: Content, size: NSSize, trimsBottom: Bool) -> Data? {
         let hostingView = NSHostingView(rootView: view.frame(width: size.width, height: size.height).background(Color(nsColor: .windowBackgroundColor)))
         hostingView.frame = NSRect(origin: .zero, size: size)
         let window = offscreenWindow(size: size)
-        window.appearance = NSAppearance(named: appearance)
         window.contentView = hostingView
         settle()
         hostingView.layoutSubtreeIfNeeded()
@@ -498,7 +508,7 @@ enum LandingScreenshots {
         let window = NSWindow(contentRect: NSRect(origin: NSPoint(x: -20_000, y: -20_000), size: size), styleMask: [.borderless], backing: .buffered, defer: false)
         window.isOpaque = false
         window.backgroundColor = .clear
-        window.appearance = NSAppearance(named: .darkAqua)
+        window.appearance = NSAppearance(named: OffscreenRendering.appearanceName)
         window.isReleasedWhenClosed = false
         return window
     }
@@ -519,7 +529,7 @@ enum LandingScreenshots {
         context.scaleBy(x: scale, y: scale)
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
-        NSAppearance(named: .darkAqua)?.performAsCurrentDrawingAppearance {
+        NSAppearance(named: OffscreenRendering.appearanceName)?.performAsCurrentDrawingAppearance {
             layer.render(in: context)
         }
         NSGraphicsContext.restoreGraphicsState()
