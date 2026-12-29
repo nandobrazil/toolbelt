@@ -61,9 +61,27 @@ jobs:
           docker build --build-arg GIT_SHA="$SHA" -t "$IMAGE" .
           docker push "$IMAGE"
 
+  released:
+    name: Versão anunciada já publicada
+    needs: [image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - name: Esperar a release da versão do site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$(cat VERSION)"
+          until gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx latest.json; do
+            echo "$TAG ainda não saiu"
+            sleep 60
+          done
+          echo "$TAG publicada"
+
   deploy:
     name: Deploy na VPS de produção
-    needs: [image]
+    needs: [image, released]
     runs-on: [self-hosted, oconde-vps]
     concurrency:
       group: release-production
