@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import json
 import os
+import shlex
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -11,6 +13,12 @@ STATE_DIR = HOME / ".config" / "claude-accounts"
 ACTIVE_FILE = STATE_DIR / "active"
 REGISTRY_FILE = STATE_DIR / "accounts.json"
 LEGACY_IDS = {"a": "1", "b": "2"}
+CLAUDE_LOCATIONS = [
+    HOME / ".local" / "bin" / "claude",
+    HOME / ".claude" / "local" / "claude",
+    Path("/opt/homebrew/bin/claude"),
+    Path("/usr/local/bin/claude"),
+]
 SHARED_ENTRIES = [
     "projects",
     "CLAUDE.md",
@@ -54,8 +62,9 @@ def fail(message):
 
 def default_registry():
     accounts = [{"id": "1", "dir": str(PRIMARY_DIR), "alias": ""}]
-    legacy_second = HOME / ".claude-b"
-    accounts.append({"id": "2", "dir": str(legacy_second if legacy_second.is_dir() else HOME / ".claude-2"), "alias": ""})
+    second = next((directory for directory in (HOME / ".claude-b", HOME / ".claude-2") if directory.is_dir()), None)
+    if second:
+        accounts.append({"id": "2", "dir": str(second), "alias": ""})
     return {"accounts": accounts}
 
 
@@ -120,6 +129,17 @@ def account_json_path(account):
     if is_primary(account):
         return HOME / ".claude.json"
     return Path(account["dir"]) / ".claude.json"
+
+
+def claude_command():
+    found = shutil.which("claude")
+    if found:
+        return found
+    return next((str(path) for path in CLAUDE_LOCATIONS if os.access(path, os.X_OK)), None)
+
+
+def require_claude():
+    return claude_command() or fail("Claude Code not found, install it from https://claude.com/claude-code")
 
 
 def account_env(account):
@@ -265,7 +285,9 @@ def command_remove(args):
     save_registry(registry)
     if active_account()["id"] == account["id"] or not find_account(active_account()["id"], required=False):
         set_active(registry["accounts"][0])
-    subprocess.call(["claude", "auth", "logout"], env=account_env(account), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    claude = claude_command()
+    if claude:
+        subprocess.call([claude, "auth", "logout"], env=account_env(account), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     print(f"removed account {account['id']}; its folder {account['dir']} was kept")
 
 
@@ -308,7 +330,7 @@ def exec_claude(account, claude_args, cwd=None):
         fail(f"account {account['id']} is not set up, run: cca setup")
     if cwd:
         os.chdir(cwd)
-    os.execvpe("claude", ["claude", *claude_args], account_env(account))
+    os.execve(require_claude(), ["claude", *claude_args], account_env(account))
 
 
 def latest_session():
@@ -356,7 +378,7 @@ def command_swap(args):
 def command_login(args):
     account = find_account(args[0]) if args else active_account()
     setup_account(account)
-    sys.exit(subprocess.call(["claude", "auth", "login", *args[1:]], env=account_env(account)))
+    sys.exit(subprocess.call([require_claude(), "auth", "login", *args[1:]], env=account_env(account)))
 
 
 def command_pin(args):
@@ -364,7 +386,7 @@ def command_pin(args):
     email = account_summary(account)["email"] or ""
     name = account.get("alias") or (email.split("@")[0] if email else label(account))
     title = f"Claude · {name}"
-    print(f"export CCA_ACCOUNT={account['id']}; printf '\\033]1;%s\\007' '{title}'")
+    print(f"export CCA_ACCOUNT={account['id']}; printf '\\033]1;%s\\007' {shlex.quote(title)}")
 
 
 def command_help(args):
