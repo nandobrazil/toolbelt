@@ -4,10 +4,12 @@ import UserNotifications
 final class SystemMonitorModule: NSObject, ToolbeltModule, NSMenuDelegate {
     let identifier = "systemMonitor"
     let title = String(localized: "Monitor do sistema")
-    let summary = String(localized: "RAM, swap e disco na barra, alertas quando apertar e o relatório completo do macscan.")
+    let summary = String(localized: "RAM, CPU e disco em gráficos, alertas quando apertar e ações para liberar memória.")
     let symbolName = "gauge.with.dots.needle.33percent"
 
     private static let backgroundSampleInterval = 60
+    private static let liveSampleInterval = 2
+    private static let notificationCategory = "toolbelt.system.pressure"
 
     private enum Alert: String {
         case disk
@@ -20,9 +22,20 @@ final class SystemMonitorModule: NSObject, ToolbeltModule, NSMenuDelegate {
     private var sampleTimer: Timer?
     private var alertThrottle = AlertThrottle()
     private var sampleInterval: Int?
+    private var isRunning = false
+    private var isLive = false
+    private let sampler = SystemSampler()
+    private let activityTracker = AppActivityTracker()
+    private let usageSampler = AppUsageSampler()
+    private let usageQueue = DispatchQueue(label: "dev.oconde.toolbelt.app-usage", qos: .userInitiated)
+    private(set) var history = MetricsHistory()
+    weak var liveModel: MonitorModel? {
+        didSet { liveModel?.requestSample = { [weak self] in self?.sample() } }
+    }
     private(set) var snapshot = SystemSnapshot()
     private var registeredSettings: SystemMonitorSettings?
     var onOpenReport: (() -> Void)?
+    var onOpenMonitor: (() -> Void)?
     var onOpenSettings: (() -> Void)?
     var onChange: (() -> Void)?
 
@@ -32,13 +45,26 @@ final class SystemMonitorModule: NSObject, ToolbeltModule, NSMenuDelegate {
     }
 
     func start() {
+        isRunning = true
+        activityTracker.start()
+        registerNotificationActions()
         applySettings()
     }
 
+    func setLive(_ live: Bool) {
+        guard live != isLive else { return }
+        isLive = live
+        scheduleSampling()
+        if live {
+            usageQueue.async { [usageSampler] in usageSampler.reset() }
+            sample()
+        }
+    }
+
     func stop() {
-        sampleTimer?.invalidate()
-        sampleTimer = nil
-        sampleInterval = nil
+        isRunning = false
+        activityTracker.stop()
+        scheduleSampling()
         removeStatusItem()
         registeredSettings = nil
         alertThrottle = AlertThrottle()
@@ -71,7 +97,12 @@ final class SystemMonitorModule: NSObject, ToolbeltModule, NSMenuDelegate {
     }
 
     private func scheduleSampling() {
-        let interval = Self.sampleInterval(refreshSeconds: settings.refreshSeconds, isShown: isShownInMenuBar, hasAlerts: settings.alertsEnabled)
+        let interval = Self.sampleInterval(
+            refreshSeconds: settings.refreshSeconds,
+            isShown: isRunning && isShownInMenuBar,
+            hasAlerts: isRunning && settings.alertsEnabled,
+            isLive: isLive
+        )
         guard interval != sampleInterval else { return }
         sampleInterval = interval
         sampleTimer?.invalidate()
@@ -80,10 +111,13 @@ final class SystemMonitorModule: NSObject, ToolbeltModule, NSMenuDelegate {
         sampleTimer = Timer.scheduledTimer(withTimeInterval: TimeInterval(interval), repeats: true) { [weak self] _ in
             self?.sample()
         }
-        sampleTimer?.tolerance = TimeInterval(interval) / 2
+        sampleTimer?.tolerance = isLive ? 0 : TimeInterval(interval) / 2
     }
 
-    static func sampleInterval(refreshSeconds: Int, isShown: Bool, hasAlerts: Bool) -> Int? {
+    static func sampleInterval(refreshSeconds: Int, isShown: Bool, hasAlerts: Bool, isLive: Bool = false) -> Int? {
+        if isLive {
+            return liveSampleInterval
+        }
         if isShown {
             return max(refreshSeconds, 5)
         }
@@ -108,10 +142,64 @@ final class SystemMonitorModule: NSObject, ToolbeltModule, NSMenuDelegate {
     }
 
     func sample() {
-        snapshot = SystemMetrics.snapshot()
-        updateTitle()
-        evaluateAlerts()
-        onChange?()
+        snapshot = sampler.snapshot()
+        history.append(MetricsPoint(
+            date: Date(),
+            memoryRatio: snapshot.memoryUsedRatio,
+            cpuRatio: snapshot.cpuRatio,
+            swapUsed: snapshot.swapUsed,
+            pressureLevel: snapshot.pressureLevel
+        ))
+        if isRunning {
+            updateTitle()
+            evaluateAlerts()
+            onChange?()
+        }
+        if isLive {
+            publishLiveMetrics()
+        }
+    }
+
+    func heaviestApps(limit: Int) -> [AppUsage] {
+        Array(usageQueue.sync { usageSampler.sample() }.filter(\.canQuit).prefix(limit))
+    }
+
+    private func publishLiveMetrics() {
+        guard let liveModel else { return }
+        liveModel.snapshot = snapshot
+        liveModel.points = history.points
+        liveModel.now = Date()
+        usageQueue.async { [weak self, usageSampler] in
+            let usages = usageSampler.sample()
+            let audible = AudibleApplications.current()
+            DispatchQueue.main.async {
+                self?.publish(usages, audible: audible)
+            }
+        }
+    }
+
+    private func publish(_ usages: [AppUsage], audible: Set<pid_t>) {
+        guard isLive, let liveModel else { return }
+        let now = Date()
+        liveModel.usages = usages
+        liveModel.idleApps = MemoryRelief.idleApps(
+            among: usages,
+            frontmost: NSWorkspace.shared.frontmostApplication?.processIdentifier,
+            audible: audible
+        ) { activityTracker.idleTime(of: $0, now: now) }
+    }
+
+    private func registerNotificationActions() {
+        let category = UNNotificationCategory(
+            identifier: Self.notificationCategory,
+            actions: [UNNotificationAction(identifier: Self.notificationCategory, title: String(localized: "Liberar memória…"), options: [.foreground])],
+            intentIdentifiers: [],
+            options: []
+        )
+        NotificationRouter.shared.register(category) { [weak self] action in
+            guard action != UNNotificationDismissActionIdentifier else { return }
+            self?.onOpenMonitor?()
+        }
     }
 
     private var warningLevel: Int {
@@ -178,6 +266,9 @@ final class SystemMonitorModule: NSObject, ToolbeltModule, NSMenuDelegate {
         menu.addItem(sectionHeader(String(localized: "Disco")))
         menu.addItem(disabledMenuItem(String(localized: "Livre \(ByteFormat.storage(snapshot.diskFree)) de \(ByteFormat.storage(snapshot.diskTotal)) (\(Int((snapshot.diskFreeRatio * 100).rounded()))%)")))
         menu.addItem(.separator())
+        menu.addItem(ActionMenuItem(title: String(localized: "Monitor e liberar memória…")) { [weak self] in
+            self?.onOpenMonitor?()
+        })
         menu.addItem(ActionMenuItem(title: String(localized: "Relatório completo (macscan)…")) { [weak self] in
             self?.onOpenReport?()
         })
@@ -219,6 +310,15 @@ final class SystemMonitorModule: NSObject, ToolbeltModule, NSMenuDelegate {
 
     private func update(_ alert: Alert, isActive: Bool, isCleared: Bool, message: String) {
         guard alertThrottle.shouldNotify(alert.rawValue, isActive: isActive, isCleared: isCleared, at: Date()) else { return }
-        NotificationRouter.shared.post(identifier: "toolbelt.system.\(alert.rawValue)", title: "Toolbelt", body: message)
+        guard alert != .disk, let heaviest = heaviestApps(limit: 1).first else {
+            NotificationRouter.shared.post(identifier: "toolbelt.system.\(alert.rawValue)", title: "Toolbelt", body: message)
+            return
+        }
+        NotificationRouter.shared.post(
+            identifier: "toolbelt.system.\(alert.rawValue)",
+            title: "Toolbelt",
+            body: message + " " + String(localized: "Quem mais usa: \(heaviest.name), \(ByteFormat.memory(heaviest.footprint))."),
+            category: Self.notificationCategory
+        )
     }
 }

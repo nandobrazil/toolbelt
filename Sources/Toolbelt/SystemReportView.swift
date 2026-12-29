@@ -88,7 +88,6 @@ struct SystemReportView: View {
                 .padding(18)
             }
         }
-        .frame(minWidth: 620, minHeight: 520)
         .onAppear {
             if model.report == nil {
                 model.load()
@@ -219,31 +218,5 @@ private struct SectionCard: View {
 
     private var usesMonospace: Bool {
         section.rows.contains { $0.value.contains("█") || $0.value.contains("  ") }
-    }
-}
-
-final class SystemReportWindowController {
-    private let model = SystemReportModel()
-    private var window: NSWindow?
-
-    func show() {
-        let window = self.window ?? makeWindow()
-        self.window = window
-        if !model.isLoading {
-            model.load(includingDisk: model.includesDisk)
-        }
-        NSApp.activate(ignoringOtherApps: true)
-        window.makeKeyAndOrderFront(nil)
-    }
-
-    private func makeWindow() -> NSWindow {
-        let window = NSWindow(contentViewController: NSHostingController(rootView: SystemReportView(model: model)))
-        window.title = String(localized: "Relatório do Mac")
-        window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
-        window.isReleasedWhenClosed = false
-        window.setContentSize(NSSize(width: 700, height: 640))
-        window.center()
-        window.setFrameAutosaveName("ToolbeltSystemReport")
-        return window
     }
 }

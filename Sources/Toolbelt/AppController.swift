@@ -8,7 +8,7 @@ final class AppController: NSObject {
     private let menuBarOverflow = MenuBarOverflowModule()
     private let systemMonitor = SystemMonitorModule()
     private let appSwitcher = AppSwitcherModule()
-    private let systemReport = SystemReportWindowController()
+    private let monitorWindow = MonitorWindowController()
     private let updater = AppUpdater()
     private let crashReporter = CrashReporter.shared
     private let feedbackWindow = FeedbackWindowController()
@@ -23,6 +23,7 @@ final class AppController: NSObject {
     private var accessibilityObserver: NSObjectProtocol?
     private var areModulesStarted = false
     private lazy var welcomeWindow = WelcomeWindowController(bridge: settingsWindow.bridge)
+    private static let panelHeavyAppCount = 3
     private static let welcomePanelDelay: TimeInterval = 0.8
     private static let defaultItemPositions: [String: Double] = [
         "toolbelt.claude": 340,
@@ -114,9 +115,9 @@ final class AppController: NSObject {
         }
     }
 
-    func openSystemReport() {
+    func openMonitor(tab: MonitorTab) {
         panel.close()
-        systemReport.show()
+        monitorWindow.show(tab: tab)
     }
 
     func openSettings(section: SettingsSection? = nil) {
@@ -146,7 +147,10 @@ final class AppController: NSObject {
         bridge.useClaudeAccount = { [weak self] account in self?.claudeAccounts.use(account) }
         bridge.openClaudeTerminal = { [weak self] account in self?.claudeAccounts.openTerminal(for: account) }
         claudeAccounts.onOpenSettings = { [weak self] in self?.openSettings(section: .claude) }
-        systemMonitor.onOpenReport = { [weak self] in self?.openSystemReport() }
+        systemMonitor.liveModel = monitorWindow.model
+        monitorWindow.onVisibilityChange = { [weak self] isVisible in self?.systemMonitor.setLive(isVisible) }
+        systemMonitor.onOpenMonitor = { [weak self] in self?.openMonitor(tab: .live) }
+        systemMonitor.onOpenReport = { [weak self] in self?.openMonitor(tab: .report) }
         systemMonitor.onChange = { [weak self] in self?.updateChevronIcon() }
         claudeAccounts.onChange = { [weak self] in
             self?.updateChevronIcon()
@@ -159,7 +163,7 @@ final class AppController: NSObject {
             self.menuBarOverflow.refreshCache()
         }
         systemMonitor.onOpenSettings = { [weak self] in self?.openSettings(section: .system) }
-        bridge.openSystemReport = { [weak self] in self?.openSystemReport() }
+        bridge.openMonitor = { [weak self] tab in self?.openMonitor(tab: tab) }
         bridge.clearClipboardHistory = { [weak self] in self?.clipboard.clearHistory() }
         bridge.previewClipboard = { [weak self] in self?.clipboard.togglePicker() }
         bridge.arrangeMenuBar = { [weak self] in self?.menuBarOverflow.toggleArrangeMode() }
@@ -319,9 +323,14 @@ final class AppController: NSObject {
         }
         if settings.values.menuBar.panelShowsSystem && isRunning(systemMonitor) {
             systemMonitor.sample()
-            sections.append(PanelSections.system(snapshot: systemMonitor.snapshot) { [weak self] in
-                self?.openSystemReport()
-            })
+            sections.append(PanelSections.system(
+                snapshot: systemMonitor.snapshot,
+                points: systemMonitor.history.points(in: .oneHour, now: Date()),
+                now: Date(),
+                heaviestApps: systemMonitor.heaviestApps(limit: Self.panelHeavyAppCount),
+                onQuit: { AppTerminator.quit([$0]) { _ in } },
+                onOpenMonitor: { [weak self] in self?.openMonitor(tab: .live) }
+            ))
         }
         return sections
     }

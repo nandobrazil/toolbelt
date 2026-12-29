@@ -172,7 +172,16 @@ enum PanelSections {
         return stack
     }
 
-    static func system(snapshot: SystemSnapshot, onOpenReport: @escaping () -> Void) -> NSView {
+    static let trendDuration: TimeInterval = 60 * 60
+
+    static func system(
+        snapshot: SystemSnapshot,
+        points: [MetricsPoint],
+        now: Date,
+        heaviestApps: [AppUsage],
+        onQuit: @escaping (AppUsage) -> Void,
+        onOpenMonitor: @escaping () -> Void
+    ) -> NSView {
         let stack = verticalStack()
         stack.addArrangedSubview(header(String(localized: "Sistema")))
         stack.widthAnchor.constraint(greaterThanOrEqualToConstant: width).isActive = true
@@ -181,31 +190,54 @@ enum PanelSections {
             meter.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -HoverRow.horizontalInset * 2).isActive = true
         }
 
-        let memoryRatio = snapshot.memoryUsedRatio
-        addMeter(meterRow(
-            title: String(localized: "Memória"),
-            value: String(localized: "\(ByteFormat.memory(snapshot.memoryUsed)) de \(ByteFormat.memory(snapshot.memoryTotal))"),
-            ratio: memoryRatio,
-            color: snapshot.pressureLevel >= 4 ? .systemRed : (snapshot.pressureLevel >= 2 ? .systemOrange : .controlAccentColor)
-        ))
-        let swap = NSTextField(labelWithString: String(localized: "Swap \(ByteFormat.memory(snapshot.swapUsed)) · pressão \(snapshot.pressureTitle)"))
-        swap.font = .systemFont(ofSize: 11)
-        swap.textColor = .secondaryLabelColor
-        stack.addArrangedSubview(inset(swap))
+        let start = now.addingTimeInterval(-trendDuration)
+        let trends = NSStackView(views: [
+            trendCard(
+                title: String(localized: "Memória"),
+                value: PercentFormat.text(snapshot.memoryUsedRatio),
+                caption: String(localized: "\(ByteFormat.memory(snapshot.memoryUsed)) de \(ByteFormat.memory(snapshot.memoryTotal))"),
+                color: snapshot.pressureLevel >= 2 ? ChartPalette.severity(pressureLevel: snapshot.pressureLevel) : ChartPalette.primary,
+                chart: { SparklineView(points: points, start: start, end: now, color: $0, value: \.memoryRatio) }
+            ),
+            trendCard(
+                title: "CPU",
+                value: PercentFormat.text(snapshot.cpuRatio),
+                caption: String(localized: "Swap \(ByteFormat.memory(snapshot.swapUsed))"),
+                color: ChartPalette.primary,
+                chart: { SparklineView(points: points, start: start, end: now, color: $0, value: \.cpuRatio) }
+            )
+        ])
+        trends.orientation = .horizontal
+        trends.distribution = .fillEqually
+        trends.spacing = 8
+        addMeter(trends)
+        if snapshot.pressureLevel >= 2 {
+            let warning = NSTextField(labelWithString: String(localized: "Memória sob pressão \(snapshot.pressureTitle)."))
+            warning.font = .systemFont(ofSize: 11, weight: .medium)
+            let symbol = NSImageView(image: NSImage(systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: nil) ?? NSImage())
+            symbol.contentTintColor = ChartPalette.severity(pressureLevel: snapshot.pressureLevel)
+            stack.addArrangedSubview(inset(NSStackView(views: [symbol, warning])))
+        }
 
         let diskUsed = 1 - snapshot.diskFreeRatio
         addMeter(meterRow(
             title: String(localized: "Disco"),
             value: String(localized: "\(ByteFormat.storage(snapshot.diskFree)) livres"),
             ratio: diskUsed,
-            color: snapshot.diskFreeRatio < 0.05 ? .systemRed : (snapshot.diskFreeRatio < 0.1 ? .systemOrange : .controlAccentColor)
+            color: snapshot.diskFreeRatio < 0.05 ? ChartPalette.critical : (snapshot.diskFreeRatio < 0.1 ? ChartPalette.warning : ChartPalette.primary)
         ))
 
-        let report = HoverRow(handler: onOpenReport)
-        report.toolTip = String(localized: "Relatório do Mac")
-        let label = NSTextField(labelWithString: String(localized: "Relatório completo (macscan)…"))
+        for usage in heaviestApps {
+            let row = heavyAppRow(usage, onQuit: onQuit)
+            stack.addArrangedSubview(row)
+            row.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+        }
+
+        let report = HoverRow(handler: onOpenMonitor)
+        report.toolTip = String(localized: "Monitor do Mac")
+        let label = NSTextField(labelWithString: String(localized: "Monitor e liberar memória…"))
         label.font = .systemFont(ofSize: 12)
-        let icon = NSImageView(image: NSImage(systemSymbolName: "doc.text.magnifyingglass", accessibilityDescription: nil) ?? NSImage())
+        let icon = NSImageView(image: NSImage(systemSymbolName: "gauge.with.dots.needle.33percent", accessibilityDescription: nil) ?? NSImage())
         let content = NSStackView(views: [icon, label, NSView()])
         content.orientation = .horizontal
         content.spacing = 6
@@ -213,6 +245,57 @@ enum PanelSections {
         stack.addArrangedSubview(report)
         report.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         return stack
+    }
+
+    private static func trendCard(title: String, value: String, caption: String, color: NSColor, chart: (NSColor) -> NSView) -> NSView {
+        let titleLabel = NSTextField(labelWithString: title)
+        titleLabel.font = .systemFont(ofSize: 12, weight: .medium)
+        let valueLabel = NSTextField(labelWithString: value)
+        valueLabel.font = .systemFont(ofSize: 15, weight: .semibold)
+        let line = NSStackView(views: [titleLabel, NSView(), valueLabel])
+        line.orientation = .horizontal
+        line.alignment = .firstBaseline
+        let captionLabel = NSTextField(labelWithString: caption)
+        captionLabel.font = .monospacedDigitSystemFont(ofSize: 10.5, weight: .regular)
+        captionLabel.textColor = .secondaryLabelColor
+        let sparkline = chart(color)
+        sparkline.translatesAutoresizingMaskIntoConstraints = false
+
+        let content = verticalStack(spacing: 2)
+        [line, sparkline, captionLabel].forEach(content.addArrangedSubview)
+        content.translatesAutoresizingMaskIntoConstraints = false
+        let card = CardBackground()
+        card.addSubview(content)
+        NSLayoutConstraint.activate([
+            sparkline.heightAnchor.constraint(equalToConstant: 34),
+            line.widthAnchor.constraint(equalTo: content.widthAnchor),
+            sparkline.widthAnchor.constraint(equalTo: content.widthAnchor),
+            content.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 8),
+            content.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -8),
+            content.topAnchor.constraint(equalTo: card.topAnchor, constant: 6),
+            content.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -6)
+        ])
+        return card
+    }
+
+    private static func heavyAppRow(_ usage: AppUsage, onQuit: @escaping (AppUsage) -> Void) -> NSView {
+        let icon = NSImageView(image: usage.icon ?? NSImage())
+        icon.imageScaling = .scaleProportionallyUpOrDown
+        icon.translatesAutoresizingMaskIntoConstraints = false
+        icon.widthAnchor.constraint(equalToConstant: 16).isActive = true
+        icon.heightAnchor.constraint(equalToConstant: 16).isActive = true
+        let name = NSTextField(labelWithString: usage.name)
+        name.font = .systemFont(ofSize: 12)
+        name.lineBreakMode = .byTruncatingTail
+        name.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let footprint = NSTextField(labelWithString: ByteFormat.memory(usage.footprint))
+        footprint.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
+        footprint.textColor = .secondaryLabelColor
+        let quit = QuitAppButton(applicationName: usage.name) { onQuit(usage) }
+        let content = NSStackView(views: [icon, name, NSView(), footprint, quit])
+        content.orientation = .horizontal
+        content.spacing = 6
+        return inset(content)
     }
 
     private static func inset(_ view: NSView) -> NSView {
@@ -262,6 +345,71 @@ enum PanelSections {
         stack.alignment = .leading
         stack.spacing = spacing
         return stack
+    }
+}
+
+private final class CardBackground: NSView {
+    override func draw(_ dirtyRect: NSRect) {
+        NSColor.labelColor.withAlphaComponent(0.06).setFill()
+        NSBezierPath(roundedRect: bounds, xRadius: 7, yRadius: 7).fill()
+    }
+}
+
+final class QuitAppButton: NSButton {
+    private static let confirmationTimeout: TimeInterval = 4
+
+    private let handler: () -> Void
+    private let applicationName: String
+    private var isAwaitingConfirmation = false
+
+    init(applicationName: String, handler: @escaping () -> Void) {
+        self.applicationName = applicationName
+        self.handler = handler
+        super.init(frame: .zero)
+        controlSize = .small
+        target = self
+        action = #selector(advance)
+        showInitialState()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
+
+    private func showInitialState() {
+        isAwaitingConfirmation = false
+        title = ""
+        toolTip = String(localized: "Encerrar \(applicationName)")
+        setAccessibilityLabel(toolTip)
+        image = NSImage(systemSymbolName: "xmark.circle", accessibilityDescription: toolTip)
+        imagePosition = .imageOnly
+        isBordered = false
+        contentTintColor = .secondaryLabelColor
+    }
+
+    private func askForConfirmation() {
+        isAwaitingConfirmation = true
+        image = nil
+        imagePosition = .noImage
+        isBordered = true
+        bezelStyle = .push
+        title = String(localized: "Encerrar?")
+        setAccessibilityLabel(String(localized: "Encerrar \(applicationName)?"))
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.confirmationTimeout) { [weak self] in
+            guard let self, self.isAwaitingConfirmation else { return }
+            self.showInitialState()
+        }
+    }
+
+    @objc private func advance() {
+        guard isAwaitingConfirmation else {
+            askForConfirmation()
+            return
+        }
+        isAwaitingConfirmation = false
+        isEnabled = false
+        title = String(localized: "Encerrando…")
+        handler()
     }
 }
 

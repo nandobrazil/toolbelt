@@ -11,7 +11,9 @@ struct SystemSnapshot: Equatable {
     var swapUsed: UInt64 = 0
     var diskTotal: UInt64 = 0
     var diskFree: UInt64 = 0
+    var cpuRatio: Double = 0
 
+    var memoryFree: UInt64 { memoryTotal > memoryUsed + memoryCached ? memoryTotal - memoryUsed - memoryCached : 0 }
     var memoryUsed: UInt64 { memoryApp + memoryWired + memoryCompressed }
     var memoryUsedRatio: Double { memoryTotal == 0 ? 0 : Double(memoryUsed) / Double(memoryTotal) }
     var diskFreeRatio: Double { diskTotal == 0 ? 1 : Double(diskFree) / Double(diskTotal) }
@@ -25,8 +27,54 @@ struct SystemSnapshot: Equatable {
     }
 }
 
+struct ProcessorTicks: Equatable {
+    private static let minimumTicks: UInt64 = 40
+
+    let busy: UInt64
+    let total: UInt64
+
+    func usage(since previous: ProcessorTicks) -> Double? {
+        guard total > previous.total, busy >= previous.busy, total - previous.total >= Self.minimumTicks else { return nil }
+        return min(Double(busy - previous.busy) / Double(total - previous.total), 1)
+    }
+}
+
+final class SystemSampler {
+    private var previousTicks: ProcessorTicks?
+    private var cpuRatio = 0.0
+
+    func snapshot() -> SystemSnapshot {
+        var snapshot = SystemMetrics.snapshot()
+        if let ticks = SystemMetrics.processorTicks() {
+            if let previousTicks, ticks.total >= previousTicks.total {
+                if let usage = ticks.usage(since: previousTicks) {
+                    cpuRatio = usage
+                    self.previousTicks = ticks
+                }
+            } else {
+                previousTicks = ticks
+            }
+        }
+        snapshot.cpuRatio = cpuRatio
+        return snapshot
+    }
+}
+
 enum SystemMetrics {
     private static let host = mach_host_self()
+
+    static func processorTicks() -> ProcessorTicks? {
+        var load = host_cpu_load_info()
+        var count = mach_msg_type_number_t(MemoryLayout<host_cpu_load_info_data_t>.stride / MemoryLayout<integer_t>.stride)
+        let result = withUnsafeMutablePointer(to: &load) { pointer in
+            pointer.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { rebound in
+                host_statistics(host, HOST_CPU_LOAD_INFO, rebound, &count)
+            }
+        }
+        guard result == KERN_SUCCESS else { return nil }
+        let busy = UInt64(load.cpu_ticks.0) + UInt64(load.cpu_ticks.1) + UInt64(load.cpu_ticks.3)
+        return ProcessorTicks(busy: busy, total: busy + UInt64(load.cpu_ticks.2))
+    }
 
     static func snapshot() -> SystemSnapshot {
         var snapshot = SystemSnapshot()

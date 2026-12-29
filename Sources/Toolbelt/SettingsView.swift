@@ -103,7 +103,7 @@ final class SettingsBridge: ObservableObject {
     var clearClipboardHistory: () -> Void = {}
     var previewClipboard: () -> Void = {}
     var arrangeMenuBar: () -> Void = {}
-    var openSystemReport: () -> Void = {}
+    var openMonitor: (MonitorTab) -> Void = { _ in }
     var loginClaude: (String) -> Void = { _ in }
     var loadMenuBarLayout: () -> MenuBarLayout = { MenuBarLayout() }
     var rescanMenuBar: () -> Void = {}
@@ -793,7 +793,7 @@ private struct SystemMonitorSettingsPage: View {
 
     var body: some View {
         Form {
-            ModuleToggleSection(settings: settings, section: .system, summary: "RAM, swap e disco na barra, alertas quando apertar e o relatório completo do macscan.")
+            ModuleToggleSection(settings: settings, section: .system, summary: "RAM, CPU e disco em gráficos, alertas quando apertar e ações para liberar memória.")
 
             Section("Na barra de menus") {
                 Toggle("Mostrar na barra", isOn: $settings.values.systemMonitor.showInMenuBar)
@@ -837,13 +837,18 @@ private struct SystemMonitorSettingsPage: View {
             }
 
             Section {
-                Button("Abrir o relatório completo") {
-                    bridge.openSystemReport()
+                HStack {
+                    Button("Abrir o monitor") {
+                        bridge.openMonitor(.live)
+                    }
+                    Button("Abrir o relatório completo") {
+                        bridge.openMonitor(.report)
+                    }
                 }
             } header: {
-                Text("Relatório do Mac")
+                Text("Monitor do Mac")
             } footer: {
-                Text("Usa o macscan: bateria, armazenamento, memória, CPU, processos, segurança e rede. Roda só quando você abre, leva alguns segundos.")
+                Text("O monitor mostra memória e CPU ao vivo, quem está usando e o que dá para encerrar. O relatório usa o macscan: bateria, armazenamento, processos, segurança e rede; roda só quando você abre e leva alguns segundos.")
             }
         }
         .formStyle(.grouped)

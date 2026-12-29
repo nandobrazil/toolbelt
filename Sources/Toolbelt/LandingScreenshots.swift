@@ -79,6 +79,15 @@ enum LandingScreenshots {
             save("settings-\(section.rawValue)", snapshot(swiftUI: view, size: NSSize(width: settingsPageWidth, height: height), trimsBottom: !isAbout))
         }
 
+        for (suffix, appearance) in [("", NSAppearance.Name.darkAqua), ("-light", .aqua)] {
+            save("monitor\(suffix)", snapshot(
+                swiftUI: MonitorView(selection: MonitorSelection(), model: monitorModel(samples), report: SystemReportModel()),
+                size: NSSize(width: 860, height: 1300),
+                trimsBottom: true,
+                appearance: appearance
+            ))
+        }
+
         let welcome = WelcomeView(settings: AppSettings.shared, bridge: bridge, onFinish: {})
         save("welcome", snapshot(swiftUI: welcome, size: WelcomeView.size, trimsBottom: false))
 
@@ -169,8 +178,53 @@ enum LandingScreenshots {
                 swapTotal: 2 * gigabyte,
                 swapUsed: gigabyte + gigabyte / 5,
                 diskTotal: 494 * gigabyte,
-                diskFree: 210 * gigabyte
+                diskFree: 210 * gigabyte,
+                cpuRatio: 0.18
             )
+        }
+
+        func metrics(until now: Date) -> [MetricsPoint] {
+            let spacing: TimeInterval = 15
+            let count = Int(MetricsRange.oneHour.duration / spacing)
+            return (0...count).map { index in
+                let position = Double(index)
+                let progress = position / Double(count)
+                let burst = max(sin(progress * 9.5 - 0.4), 0) * 0.34
+                let ripple = sin(position * 0.9) * 0.03 + sin(position * 0.37) * 0.035
+                let release = progress > 0.72 ? 0.12 : 0
+                return MetricsPoint(
+                    date: now.addingTimeInterval((position - Double(count)) * spacing),
+                    memoryRatio: 0.66 + progress * 0.21 - release + sin(position * 0.21) * 0.008,
+                    cpuRatio: index == count ? 0.18 : max(0.13 + burst + ripple, 0.03),
+                    swapUsed: snapshot.swapUsed,
+                    pressureLevel: 1
+                )
+            }
+        }
+
+        var usages: [AppUsage] {
+            let megabyte: UInt64 = 1_048_576
+            let applications: [(path: String, name: String, megabytes: UInt64, cpu: Double, processes: Int)] = [
+                ("/Applications/Safari.app", "Safari", 4_380, 0.06, 23),
+                ("/System/Applications/Photos.app", text("Fotos", "Photos"), 1_240, 0, 3),
+                ("/System/Applications/Mail.app", "Mail", 830, 0.01, 4),
+                ("/System/Applications/Utilities/Terminal.app", "Terminal", 610, 0.08, 12),
+                ("/System/Applications/Maps.app", text("Mapas", "Maps"), 540, 0, 2),
+                ("/System/Applications/Calendar.app", text("Calendário", "Calendar"), 310, 0, 2),
+                ("/System/Applications/Notes.app", text("Notas", "Notes"), 260, 0, 1)
+            ]
+            var usages = applications.enumerated().map { index, item in
+                AppUsage(
+                    id: pid_t(index + 1), name: item.name, icon: icon(item.path), bundleURL: URL(fileURLWithPath: item.path),
+                    footprint: item.megabytes * megabyte, cpuRatio: item.cpu, processCount: item.processes,
+                    isRegularApplication: true, canQuit: true
+                )
+            }
+            usages.insert(AppUsage(
+                id: 90, name: "WindowManager", icon: nil, bundleURL: nil, footprint: 420 * megabyte, cpuRatio: 0.02,
+                processCount: 1, isRegularApplication: false, canQuit: false
+            ), at: 5)
+            return usages
         }
 
         var release: UpdateRelease {
@@ -259,7 +313,15 @@ enum LandingScreenshots {
         }
         sections.append(PanelSections.claude(accounts: samples.accounts, onUse: { _ in }, onOpenTerminal: { _ in }))
         if !includesUpdate {
-            sections.append(PanelSections.system(snapshot: samples.snapshot, onOpenReport: {}))
+            let now = Date()
+            sections.append(PanelSections.system(
+                snapshot: samples.snapshot,
+                points: samples.metrics(until: now),
+                now: now,
+                heaviestApps: Array(samples.usages.prefix(3)),
+                onQuit: { _ in },
+                onOpenMonitor: {}
+            ))
         }
         let panel = ToolbeltPanel()
         keptAlive.append(panel)
@@ -282,6 +344,20 @@ enum LandingScreenshots {
         let size = content.fittingSize
         content.frame = NSRect(x: 0, y: 0, width: max(size.width, 250), height: size.height)
         return content
+    }
+
+    private static func monitorModel(_ samples: Samples) -> MonitorModel {
+        let model = MonitorModel()
+        let now = Date()
+        model.snapshot = samples.snapshot
+        model.now = now
+        model.points = samples.metrics(until: now)
+        model.usages = samples.usages
+        model.idleApps = zip(samples.usages.filter { [2, 5].contains($0.id) }, [3 * 3600, 95 * 60]).map {
+            IdleApp(usage: $0, idleTime: TimeInterval($1))
+        }
+        keptAlive.append(model)
+        return model
     }
 
     private static func settingsBridge(_ samples: Samples) -> SettingsBridge {
@@ -359,10 +435,11 @@ enum LandingScreenshots {
         return bitmap.representation(using: .png, properties: [:])
     }
 
-    private static func snapshot<Content: View>(swiftUI view: Content, size: NSSize, trimsBottom: Bool) -> Data? {
+    private static func snapshot<Content: View>(swiftUI view: Content, size: NSSize, trimsBottom: Bool, appearance: NSAppearance.Name = .darkAqua) -> Data? {
         let hostingView = NSHostingView(rootView: view.frame(width: size.width, height: size.height).background(Color(nsColor: .windowBackgroundColor)))
         hostingView.frame = NSRect(origin: .zero, size: size)
         let window = offscreenWindow(size: size)
+        window.appearance = NSAppearance(named: appearance)
         window.contentView = hostingView
         settle()
         hostingView.layoutSubtreeIfNeeded()
