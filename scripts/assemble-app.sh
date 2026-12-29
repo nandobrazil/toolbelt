@@ -39,13 +39,13 @@ cat > "$app_dir/Contents/Info.plist" <<PLIST
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
   <key>CFBundleShortVersionString</key><string>$version</string>
   <key>CFBundleVersion</key><string>$build_number</string>
-  <key>CFBundleDevelopmentRegion</key><string>pt-BR</string>
-  <key>CFBundleLocalizations</key><array><string>pt-BR</string><string>en</string></array>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleLocalizations</key><array><string>en</string><string>pt-BR</string></array>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>
   <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
   <key>NSHumanReadableCopyright</key><string>© $year Fernando Conde</string>
-  <key>NSAppleEventsUsageDescription</key><string>Abrir o Terminal para retomar conversas e fazer login nas contas do Claude.</string>
+  <key>NSAppleEventsUsageDescription</key><string>Open Terminal to resume conversations and sign in to your Claude accounts.</string>
   <key>ToolbeltUpdateFeedURL</key><string>$feed_url</string>
   <key>RadarIngestURL</key><string>$radar_url</string>
   <key>RadarEnvironment</key><string>$radar_environment</string>

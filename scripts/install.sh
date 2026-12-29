@@ -15,9 +15,9 @@ signing_identity="${TOOLBELT_SIGNING_IDENTITY:-$default_identity}"
 app_dir="${TOOLBELT_APP_DIR:-$default_app_dir}"
 
 cd "$project_dir"
-build_memory_limit_mb="${TOOLBELT_BUILD_MEMORY_MB:-2048}"
+build_memory_limit_mb="${TOOLBELT_BUILD_MEMORY_MB:-3300}"
 if command -v memcap >/dev/null 2>&1; then
-  memcap "$build_memory_limit_mb" -- swift build -c release
+  memcap "$build_memory_limit_mb" -- swift build -c release -j 2
 else
   swift build -c release
 fi

@@ -80,12 +80,16 @@ enum LandingScreenshots {
         }
 
         for (suffix, appearance) in [("", NSAppearance.Name.darkAqua), ("-light", .aqua)] {
-            save("monitor\(suffix)", snapshot(
-                swiftUI: MonitorView(selection: MonitorSelection(), model: monitorModel(samples), report: SystemReportModel()),
-                size: NSSize(width: 860, height: 1300),
-                trimsBottom: true,
-                appearance: appearance
-            ))
+            for (name, tab, height) in [("monitor", MonitorTab.live, 1300.0), ("monitor-report", .report, 1100.0)] {
+                let selection = MonitorSelection()
+                selection.tab = tab
+                save(name + suffix, snapshot(
+                    swiftUI: MonitorView(selection: selection, model: monitorModel(samples), report: reportModel(samples)),
+                    size: NSSize(width: 860, height: height),
+                    trimsBottom: true,
+                    appearance: appearance
+                ))
+            }
         }
 
         let welcome = WelcomeView(settings: AppSettings.shared, bridge: bridge, onFinish: {})
@@ -356,6 +360,44 @@ enum LandingScreenshots {
         model.idleApps = zip(samples.usages.filter { [2, 5].contains($0.id) }, [3 * 3600, 95 * 60]).map {
             IdleApp(usage: $0, idleTime: TimeInterval($1))
         }
+        keptAlive.append(model)
+        return model
+    }
+
+    private static func reportModel(_ samples: Samples) -> SystemReportModel {
+        func row(_ label: String, _ value: String, ratio: Double? = nil, level: String? = nil) -> MacscanRow {
+            MacscanRow(label: label, value: value, ratio: ratio, level: level)
+        }
+        let model = SystemReportModel()
+        model.report = MacscanReport(
+            generatedAt: "2026-12-28T10:24:00",
+            machine: "MacBook Air · Apple M4 · 16 GB · macOS 26.5",
+            findings: [
+                MacscanFinding(level: "warning", text: samples.text("Firewall do macOS desligado", "The macOS firewall is off")),
+                MacscanFinding(level: "info", text: samples.text("1 atualização disponível", "1 update available"))
+            ],
+            sections: [
+                MacscanSection(title: samples.text("Bateria", "Battery"), subtitle: nil, rows: [
+                    row(samples.text("Saúde", "Health"), samples.text("94% da capacidade original · condição boa", "94% of the original capacity · condition: good")),
+                    row(samples.text("Ciclos", "Cycles"), samples.text("180 de 1000 previstos (18%)", "180 of 1000 expected (18%)")),
+                    row(samples.text("Carga", "Charge"), samples.text("82% · na bateria, resta 9 h 40 min", "82% · on battery, 9 h 40 min left"))
+                ]),
+                MacscanSection(title: samples.text("Armazenamento", "Storage"), subtitle: "Macintosh HD", rows: [
+                    row(samples.text("Usado", "Used"), samples.text("305,0 GB de 530,4 GB (57%)", "305.0 GB of 530.4 GB (57%)"), ratio: 0.57, level: "ok"),
+                    row(samples.text("Livre", "Free"), samples.text("225,4 GB", "225.4 GB"))
+                ]),
+                MacscanSection(title: samples.text("Pastas que mais ocupam", "Largest folders"), subtitle: nil, rows: [
+                    row(samples.text("~/Movies", "~/Movies"), samples.text("88,2 GB", "88.2 GB"), ratio: 1),
+                    row("/Applications", samples.text("41,7 GB", "41.7 GB"), ratio: 0.47),
+                    row("~/Library/Application Support", samples.text("23,9 GB", "23.9 GB"), ratio: 0.27),
+                    row("~/Downloads", samples.text("12,4 GB", "12.4 GB"), ratio: 0.14)
+                ]),
+                MacscanSection(title: samples.text("Segurança", "Security"), subtitle: nil, rows: [
+                    row(samples.text("Proteções", "Protections"), samples.text("FileVault ligado · SIP ligado · Gatekeeper ligado · Firewall desligado", "FileVault on · SIP on · Gatekeeper on · Firewall off")),
+                    row("Backup", samples.text("último Time Machine há 3 h 12 min", "last Time Machine backup 3 h 12 min ago"))
+                ])
+            ]
+        )
         keptAlive.append(model)
         return model
     }

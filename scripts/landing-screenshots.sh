@@ -13,7 +13,7 @@ work_dir="$(mktemp -d)"
 trap 'rm -rf "$work_dir"' EXIT
 
 if command -v memcap >/dev/null 2>&1; then
-  memcap 2048 -- swift build -c release
+  memcap 3300 -- swift build -c release -j 2
 else
   swift build -c release
 fi
