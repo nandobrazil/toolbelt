@@ -16,11 +16,11 @@ Correção sem mudança visível: só conferir se os textos da landing continuam
 ## Como atualizar
 
 1. Instale o build com a mudança: `scripts/install.sh`.
-2. Gere as imagens nas duas línguas: `scripts/landing-screenshots.sh` (renderiza a interface real fora da tela, com dados de exemplo, em `site/assets/shots/pt` e `site/assets/shots/en`). Seção nova nas Configurações entra também no modal da landing.
+2. Gere as imagens nas duas línguas: `scripts/landing-screenshots.sh` (renderiza a interface real fora da tela, com dados de exemplo, em `site/assets/shots/pt` e `site/assets/shots/en`). O painel, o alternador, a área de transferência e o monitor saem em versão clara (`-light`) e escura, e a página escolhe pelo tema do visitante; as páginas das Configurações saem só no escuro. Imagem nova entra na página com `<picture>` e, a partir daí, o script passa a gerá-la. Seção nova nas Configurações entra também no modal da landing.
 3. Revise os textos em português e em inglês (`site/index.html`, `site/en/index.html`), as legendas "como funciona" e, se mudou instalação ou recurso, os READMEs (`README.md`, `README.en.md`).
-4. Suba o carimbo `?v=` do CSS e do JS e o `data-shots-version` do modal (os três com o mesmo valor) sempre que mudar CSS, JS ou imagens: o nginx deixa o navegador guardar CSS e JS por 1 h e imagens por 7 dias.
+4. Rode `scripts/check-site.py --fix` (o script das imagens já roda): ele acerta tamanhos, versão do rodapé, dados estruturados e o carimbo `?v=`, calculado do conteúdo de `site/assets`. Sem `--fix` ele só confere, e é assim que roda no deploy. Se mudar o `<script>` embutido na página, atualize o `sha256` da `Content-Security-Policy` em `infra/nginx.conf`; o verificador diz qual é.
 5. Confira no Chrome headless: desktop, 390 px de largura, claro e escuro, sem rolagem horizontal em 360 px.
-6. Commit e push na `main`: o workflow `deploy-site.yml` publica a landing em produção.
+6. Commit e push na `main`: o workflow `deploy-site.yml` publica a landing em produção. Ele espera a release da versão em `VERSION` existir, então a página nunca anuncia um app que ainda não dá para baixar.
 
 ## Nunca
 

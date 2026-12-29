@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0
+
+- Monitor do Mac: memória e CPU em gráficos, com até 6 horas de histórico, do que a memória é feita, swap, disco e os apps que mais usam.
+- Liberar memória: encerre ou reabra o app mais pesado, feche de uma vez os que estão parados e veja quanto voltou de verdade.
+- O painel do cinto mostra a tendência da memória e da CPU e os três apps que mais usam memória.
+- Os alertas dizem qual app mais usa memória e aparecem no máximo uma vez por hora.
+- Muito mais leve em uso prolongado: o histórico da área de transferência acumulava memória a cada abertura.
+- Área de transferência: fixe itens com ⌘P, apague com ⌘⌫ e veja de qual app veio cada um.
+- O alternador mostra também janelas de apps escondidos, de outras mesas e em tela cheia, e sempre cabe na tela.
+- ⌃⌥⌫ devolve a janela ao tamanho de antes.
+- Janela de boas-vindas para escolher os módulos e liberar a Acessibilidade.
+- Contas do Claude: nomes com apóstrofo funcionam no terminal e não aparece mais uma segunda conta que não existe.
+- Relatório do Mac em inglês, e Macs em outros idiomas abrem o app em inglês.
+
 ## 0.2.5
 
 - O alternador de janelas (⌥⇥) traz para a frente apps que antes ficavam atrás da janela atual, como o Arc.

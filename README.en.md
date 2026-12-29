@@ -7,7 +7,7 @@
 <h1 align="center">Toolbelt</h1>
 
 <p align="center">
-  <b>Six menu bar utilities in a single ~13 MB app for macOS.</b><br>
+  <b>Six menu bar utilities in a single ~20 MB app for macOS.</b><br>
   Icons hidden behind the notch, a window switcher, clipboard history,<br>
   window shortcuts, a system monitor and Claude Code accounts.
 </p>
@@ -24,8 +24,12 @@
   <img alt="macOS 14 or later" src="https://img.shields.io/badge/macOS-14%2B-111?logo=apple&logoColor=white">
   <img alt="Apple Silicon and Intel" src="https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-111">
   <img alt="Notarized by Apple" src="https://img.shields.io/badge/notarized-Developer%20ID-2ea44f">
-  <img alt="Version 0.2.5" src="https://img.shields.io/badge/version-0.2.5-C98446">
+  <img alt="Latest version" src="https://img.shields.io/github/v/release/nandobrazil/toolbelt?color=C98446&label=version">
   <img alt="License GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-2b6cb0">
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="site/assets/shots/en/belt-panel.webp"><img src="site/assets/shots/en/belt-panel-light.webp" width="334" alt="Toolbelt panel with hidden icons, Claude accounts, memory and CPU charts and the apps using the most memory"></picture>
 </p>
 
 ---
@@ -44,7 +48,7 @@ Or by hand:
 
 1. **Download** [Toolbelt.dmg](https://toolbelt.oconde.dev/download).
 2. **Open the DMG and drag** Toolbelt into the Applications folder.
-3. **Open Toolbelt.** The belt shows up in the menu bar. When macOS asks, allow it in **System Settings → Privacy & Security → Accessibility**.
+3. **Open Toolbelt.** A welcome window shows the modules and the belt shows up in the menu bar. When macOS asks, allow it in **System Settings → Privacy & Security → Accessibility**.
 
 That's it. The app is signed with a Developer ID and notarized by Apple, so it opens without the unverified software warning. It adds itself to your Login Items and keeps itself up to date: when a new version is out, you get a notice in the belt's panel and a notification with an **Update Now** button.
 
@@ -59,11 +63,15 @@ That's it. The app is signed with a Developer ID and notarized by Apple, so it o
 | | Module | What it does |
 |---|---|---|
 | 🧷 | **Menu bar** | Hides the icons that don't fit (including the ones that vanish behind the notch) and shows all of them in a panel below the belt. Next to the belt, optionally: Claude account and usage, RAM, swap or free disk. ⌥-click to arrange the bar. |
-| 🪟 | **Window switcher** | ⌥⇥ shows every open window, with ⇧ to go back. It also takes ⌘⇥, replacing the macOS switcher while Toolbelt is running. ⌥\` cycles through the current app's windows only. `/` searches; W closes the window, M minimizes it, H hides the app and Q quits it. Optional thumbnails. |
-| 📋 | **Clipboard** | ⌥⌘V opens your history of text, images and screenshots without taking focus from the app you're in; one click pastes. Skips the apps you choose (password managers) and, if you want, keeps one `.md` file per day. |
-| ▦ | **Windows** | Rectangle-style ⌃⌥ shortcuts: halves, thirds, corners, maximize, center and move between displays, with a configurable gap. |
-| 📈 | **System monitor** | Free RAM, swap and disk, with alerts when memory gets tight or the disk fills up, plus a full report (battery, storage, CPU, processes, security, network). |
+| 🪟 | **Window switcher** | ⌥⇥ shows every open window, even minimized, hidden and on other desktops, with ⇧ to go back. It also takes ⌘⇥, replacing the macOS switcher while Toolbelt is running. ⌥\` cycles through the current app's windows only. `/` searches; W closes the window, M minimizes it, H hides the app and Q quits it. Optional thumbnails. |
+| 📋 | **Clipboard** | ⌥⌘V opens your history of text, images and screenshots without taking focus from the app you're in; one click pastes. ⌘P pins an item and ⌘⌫ deletes it. Skips the apps you choose (password managers) and, if you want, keeps one `.md` file per day. |
+| ▦ | **Windows** | Rectangle-style ⌃⌥ shortcuts: halves, thirds, corners, maximize, center, move between displays and go back to the previous size, with a configurable gap. |
+| 📈 | **System monitor** | Memory and CPU in charts, swap, disk and what uses the most. Quits or reopens an app, or closes all the idle ones at once, and shows how much was freed. Alerts when memory gets tight or the disk fills up, plus a full report (battery, storage, processes, security, network). |
 | ✳︎ | **Claude accounts** | Several Claude Code accounts side by side, with 5-hour and weekly usage, a colored badge per account and a terminal already pinned to each one. |
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="site/assets/shots/en/monitor.webp"><img src="site/assets/shots/en/monitor-light.webp" width="720" alt="Mac monitor with memory and CPU charts, swap, disk and the Free up memory section"></picture>
+</p>
 
 Every module turns on and off in **Settings → General**, and every shortcut can be re-recorded.
 
@@ -80,10 +88,11 @@ Every module turns on and off in **Settings → General**, and every shortcut ca
 | Two thirds: left · right | ⌃⌥ E · T |
 | Corners | ⌃⌥ U · I · J · K |
 | Next · previous display | ⌃⌥⌘ → · ⌃⌥⌘ ← |
+| Previous size | ⌃⌥⌫ |
 
 ## Genuinely light
 
-Toolbelt stays open all day, so every megabyte counts: **~13 MB of memory and 0% CPU when idle**. It doesn't poll for anything. It reacts to system events (files changing, apps launching, the next Claude reset time) and sleeps the rest of the time.
+Toolbelt stays open all day, so every megabyte counts: **~20 MB of memory and 0% CPU when idle**. It reacts to system events (files changing, apps launching, the next Claude reset time) and sleeps the rest of the time. Only the monitor reads memory and disk at intervals (15 s, adjustable), and per-app usage is measured only while the monitor or the panel is open.
 
 ## Privacy
 

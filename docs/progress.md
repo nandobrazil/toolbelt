@@ -1,5 +1,25 @@
 # Progresso
 
+## Estado em 2026-12-28
+
+Versão 0.3.0 pronta na branch `sweep-0.3.0`, ainda não publicada: revisão completa do código, do produto e da landing. O resumo para o usuário está no `CHANGELOG.md`; o que vale saber para continuar:
+
+- **Memória em uso prolongado:** a 0.2.5 do dono estava com 196 MB depois de nove dias. A causa encontrada foi a área de transferência: uma coluna a mais na tabela a cada abertura e imagens em tamanho real presas no cache. A cópia nova abriu com 21 MB. Falta medir de novo depois de alguns dias.
+- **Monitor:** a janela de relatório virou o monitor, com gráficos e ações para liberar memória. Regras de quem pode ser encerrado em `docs/architecture.md`.
+- **Landing:** mostra o painel e o monitor reais, em claro e escuro, com verificador no deploy.
+
+| Item da 0.3.0 | Situação |
+|---|---|
+| Encerrar, reabrir e forçar app | testado com dois apps descartáveis; Finder e Dock recusados |
+| Botões do monitor e do painel, esvaziar cache | **não clicados**; dependem do usuário |
+| Alternador: janelas escondidas e de outras mesas | listagem testada; **troca não testada** |
+| ⌃⌥⌫, fixar e apagar na área de transferência | testes de unidade; **não usados pela tela** |
+| Janela de boas-vindas | desenhada nos dois idiomas; **não usada pela tela** |
+| Rotas, 404 e cabeçalhos do nginx | testados num contêiner; a política de segurança, no Chrome headless |
+| CI nos três macOS | **ainda não rodou**: nada foi enviado |
+
+Ideia para depois: limpeza de disco (caches, lixo, DerivedData), a partir das maiores pastas que o relatório já lista.
+
 ## Estado em 2026-10-22
 
 O app do dono é a release oficial instalada pelo Homebrew em `/Applications/Toolbelt.app` (0.2.1); os builds locais do `install.sh` são assinados com o Developer ID e substituem essa mesma cópia. Código aberto no GitHub (`main`). Módulos ligados: barra de menus, alternar janelas, área de transferência, janelas, monitor do sistema, contas do Claude.
@@ -56,6 +76,6 @@ Versão 0.2.0 preparada para distribuição: ícone do app, bundle com versão/b
 - Contas do Codex (adiado pelo dono em 22/10/2026), igual às do Claude: uma pasta por conta via `CODEX_HOME` (login em `auth.json`), compartilhando `config.toml`, `AGENTS.md`, skills, rules, prompts, `sessions/` e `history.jsonl`. O uso não fica em disco no Codex 0.163: ler pelo `codex app-server` (experimental), método `account/rateLimits/read` (`planType`, `primary`/`secondary` com `usedPercent`, `windowDurationMins`, `resetsAt`), ao abrir o painel, quando o histórico da conta muda e no reset. Testar antes de compartilhar os SQLite de estado entre contas. App desktop do Codex e app do ChatGPT ficam fora (o refresh token gira e uma cópia velha do `auth.json` derruba a sessão).
 - "Abrir terminal com esta conta" usa o Terminal do macOS: oferecer escolha do terminal (Ghostty, iTerm, WezTerm).
 - ⌥\` (keyCode 50) pode não existir em teclados ABNT; dá para regravar nas Configurações.
-- Alternador: janelas de outros espaços (exige APIs privadas frágeis), modo "apps sem janela".
+- Alternador: modo "apps sem janela".
 - Codenotch (app de terceiros) já lê várias contas (`~/.claude-*`), mas só procura pastas novas ao abrir: reiniciá-lo após `cca add`.
 - Ícone do app (Dock/Finder) e tela de boas-vindas pedindo as permissões.
