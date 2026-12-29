@@ -33,6 +33,10 @@ check() {
 check / 200
 check /assets/site.css 200
 check /assets/app-icon.png 200
+check /en/ 200
+check /robots.txt 200
+check /sitemap.xml 200
+check /nao-existe 404
 check /download 302
 check /updates/latest.json 302
 check /changelog 302

@@ -40,6 +40,8 @@ jobs:
       sha: ${{ steps.meta.outputs.sha }}
     steps:
       - uses: actions/checkout@v5
+      - name: Landing em dia com a versão e as imagens
+        run: python3 scripts/check-site.py
       - id: meta
         run: echo "sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
       - uses: docker/login-action@v3

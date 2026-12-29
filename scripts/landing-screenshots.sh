@@ -28,7 +28,12 @@ for language in pt en; do
   mkdir -p "site/assets/shots/$language"
   for png in "$work_dir/$language"/*.png; do
     name="$(basename "$png" .png)"
+    if [[ $name != settings-* ]] && ! grep -q "/$name.webp" site/index.html; then
+      continue
+    fi
     cwebp -quiet -q 90 -m 6 -sharp_yuv "$png" -o "site/assets/shots/$language/$name.webp"
     printf '%s %s\n' "$language/$name.webp" "$(sips -g pixelWidth -g pixelHeight "$png" | awk '/pixel/ {printf "%s ", $2}')"
   done
 done
+
+python3 scripts/check-site.py --fix

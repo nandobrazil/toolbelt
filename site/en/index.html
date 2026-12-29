@@ -4,32 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Toolbelt for macOS: six menu bar utilities in one app</title>
-<meta name="description" content="Toolbelt brings the menu bar tools you used to run separately into one light app: icons hidden behind the notch, a window switcher, clipboard history, window shortcuts, a memory and disk monitor, and Claude Code account switching.">
+<meta name="description" content="Toolbelt brings the menu bar tools you used to run separately into one light app: icons hidden behind the notch, a window switcher, clipboard history, window shortcuts, a Mac monitor that helps you free up memory, and Claude Code account switching.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#EEF0F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1A1C20" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://toolbelt.oconde.dev/en/">
 <link rel="alternate" hreflang="pt-BR" href="https://toolbelt.oconde.dev/">
 <link rel="alternate" hreflang="en" href="https://toolbelt.oconde.dev/en/">
-<link rel="alternate" hreflang="x-default" href="https://toolbelt.oconde.dev/">
+<link rel="alternate" hreflang="x-default" href="https://toolbelt.oconde.dev/en/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/app-icon.png">
 <link rel="preload" href="../assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=20261023b">
+<link rel="stylesheet" href="../assets/site.css?v=8cb48347">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="pt_BR">
 <meta property="og:site_name" content="Toolbelt">
 <meta property="og:url" content="https://toolbelt.oconde.dev/en/">
 <meta property="og:title" content="Toolbelt: six menu bar apps, now just one">
-<meta property="og:description" content="Icons hidden behind the notch, a window switcher, clipboard history, window shortcuts, a system monitor and Claude Code accounts. About 15 MB of memory, notarized by Apple.">
+<meta property="og:description" content="Icons hidden behind the notch, a window switcher, clipboard history, window shortcuts, a Mac monitor that helps you free up memory, and Claude Code accounts. About 20 MB of memory, notarized by Apple.">
 <meta property="og:image" content="https://toolbelt.oconde.dev/assets/og-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Mac menu bar with the Toolbelt icon and its panel open.">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Toolbelt","url":"https://toolbelt.oconde.dev/en/","description":"Menu bar app for macOS: hidden icons, window switcher, clipboard history, window shortcuts, Mac monitor and Claude Code accounts.","inLanguage":"en","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 14.0","softwareVersion":"0.3.0","downloadUrl":"https://toolbelt.oconde.dev/download","image":"https://toolbelt.oconde.dev/assets/app-icon.png","license":"https://github.com/nandobrazil/toolbelt/blob/main/LICENSE","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
 <script>document.documentElement.classList.add("js")</script>
-<script src="../assets/site.js?v=20261023b" defer></script>
+<script src="../assets/site.js?v=8cb48347" defer></script>
 </head>
 <body>
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
@@ -43,28 +46,9 @@
     <rect x="1.5" y="3" width="7" height="12" rx="2.4"/>
   </symbol>
   <symbol id="glyph-chip" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="3" y="4" width="10" height="8" rx="1.6"/><path d="M5.5 2v2M8 2v2M10.5 2v2M5.5 12v2M8 12v2M10.5 12v2"/></g></symbol>
-  <symbol id="glyph-terminal" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M4.5 6l2 2-2 2M8.5 10h3"/></g></symbol>
   <symbol id="glyph-check" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="glyph-gear" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="4"/><circle cx="8" cy="8" r="1.6"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></g></symbol>
-  <symbol id="glyph-power" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1.8v6"/><path d="M4.6 4.2a5.2 5.2 0 1 0 6.8 0"/></g></symbol>
   <symbol id="glyph-clipboard" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="3" y="3" width="10" height="11.5" rx="1.6"/><rect x="5.8" y="1.5" width="4.4" height="2.8" rx="0.9"/></g></symbol>
-  <symbol id="glyph-arrange" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="1.5" width="13" height="13" rx="2.6"/><path d="M4.5 8h7M6.2 6.3L4.5 8l1.7 1.7M9.8 6.3L11.5 8 9.8 9.7"/></g></symbol>
   <symbol id="glyph-split" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="3" width="13" height="10" rx="1.6"/><path d="M8 3v10"/></g></symbol>
-  <symbol id="glyph-report" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M10.5 6.5V2.8a1.3 1.3 0 0 0-1.3-1.3H3.8a1.3 1.3 0 0 0-1.3 1.3v9.4a1.3 1.3 0 0 0 1.3 1.3H7"/><path d="M4.8 4.5h3.5M4.8 7h2.5"/><circle cx="10.8" cy="10.8" r="2.4"/><path d="M12.6 12.6l1.9 1.9"/></g></symbol>
-  <symbol id="glyph-wifi" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.8 6.2a9 9 0 0 1 12.4 0"/><path d="M4.2 8.8a5.6 5.6 0 0 1 7.6 0"/></g><circle cx="8" cy="11.8" r="1.2" fill="currentColor"/></symbol>
-  <symbol id="glyph-battery" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1" y="4.8" width="12" height="6.4" rx="1.8"/></g><rect x="13.8" y="6.8" width="1.2" height="2.4" rx="0.5" fill="currentColor"/><rect x="2.5" y="6.3" width="7" height="3.4" rx="0.8" fill="currentColor"/></symbol>
-  <symbol id="glyph-cloud" viewBox="0 0 16 16"><path d="M4.6 12.5h7a2.8 2.8 0 0 0 .2-5.6A4 4 0 0 0 4.2 8a2.3 2.3 0 0 0 .4 4.5Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
-  <symbol id="glyph-music" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M6 12V3.6l7-1.4v8.4"/><circle cx="4.4" cy="12" r="1.7"/><circle cx="11.4" cy="10.6" r="1.7"/></g></symbol>
-  <symbol id="glyph-shield" viewBox="0 0 16 16"><path d="M8 1.8l5 2v4c0 3.2-2.2 5.3-5 6.4-2.8-1.1-5-3.2-5-6.4v-4Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
-  <symbol id="glyph-timer" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="9" r="5.2"/><path d="M8 9V6.2M6.4 1.8h3.2"/></g></symbol>
-  <symbol id="glyph-display" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.5"/><path d="M6 14h4M8 11v3"/></g></symbol>
-  <symbol id="glyph-keyboard" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><rect x="1" y="4" width="14" height="8" rx="1.6"/><path d="M3.6 6.6h.8M6 6.6h.8M8.4 6.6h.8M10.8 6.6h1.4M4.6 9.4h6.8"/></g></symbol>
-  <symbol id="glyph-camera" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M1.5 6a1.5 1.5 0 0 1 1.5-1.5h1.8l1-1.8h4.4l1 1.8H13A1.5 1.5 0 0 1 14.5 6v6a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 12Z"/><circle cx="8" cy="9" r="2.4"/></g></symbol>
-  <symbol id="glyph-download" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M8 4.2v6.4M5.2 8l2.8 2.8L10.8 8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="glyph-bolt" viewBox="0 0 16 16"><path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
-  <symbol id="glyph-bell" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M4 11V7.4a4 4 0 0 1 8 0V11l1.2 1.4H2.8Z"/><path d="M6.6 14a1.4 1.4 0 0 0 2.8 0"/></g></symbol>
-  <symbol id="glyph-globe" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.2"/><ellipse cx="8" cy="8" rx="2.6" ry="6.2"/><path d="M1.8 8h12.4"/></g></symbol>
-  <symbol id="glyph-headphones" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M2.5 10.5V8a5.5 5.5 0 0 1 11 0v2.5"/><rect x="2" y="9.5" width="3" height="4.5" rx="1"/><rect x="11" y="9.5" width="3" height="4.5" rx="1"/></g></symbol>
   <symbol id="sf-gear" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><path d="M6.9 1.6h2.2l.4 1.8 1.3.6 1.6-1 1.5 1.6-1 1.5.6 1.4 1.8.4v2.2l-1.8.4-.6 1.3 1 1.6-1.5 1.5-1.6-1-1.3.6-.4 1.8H6.9l-.4-1.8-1.4-.6-1.5 1-1.6-1.5 1-1.6-.6-1.3-1.8-.4V6.9l1.8-.4.6-1.4-1-1.5 1.6-1.6 1.5 1 1.4-.6Z"/><circle cx="8" cy="8" r="2.2"/></g></symbol>
   <symbol id="sf-menubar" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M1.5 5.6h13"/><path d="M8 11.6V8.2M6.4 9.6 8 8l1.6 1.6"/></g></symbol>
   <symbol id="sf-switcher" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><rect x="1.5" y="5" width="9.5" height="8" rx="1.6"/><path d="M5 5V3.7c0-.9.7-1.6 1.6-1.6h6.3c.9 0 1.6.7 1.6 1.6V9c0 .9-.7 1.6-1.6 1.6H11"/></g></symbol>
@@ -72,7 +56,6 @@
   <symbol id="sf-sparkle" viewBox="0 0 16 16"><path d="M8 1.6c.55 3.3 2 4.85 5.3 5.4-3.3.55-4.75 2.1-5.3 5.4-.55-3.3-2-4.85-5.3-5.4 3.3-.55 4.75-2.1 5.3-5.4Z" fill="currentColor"/></symbol>
   <symbol id="sf-lifebuoy" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="2.6"/><path d="M3.6 3.6l2.6 2.6M12.4 3.6 9.8 6.2M3.6 12.4l2.6-2.6M12.4 12.4 9.8 9.8"/></g></symbol>
   <symbol id="sf-info" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.3v4"/></g><circle cx="8" cy="4.9" r=".85" fill="currentColor"/></symbol>
-  <symbol id="github-mark" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol>
   <symbol id="glyph-star" viewBox="0 0 16 16"><path d="M8 1.6l1.95 4.05 4.45.6-3.25 3.1.8 4.4L8 11.6l-3.95 2.15.8-4.4-3.25-3.1 4.45-.6Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
   <symbol id="glyph-chevron" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
@@ -93,7 +76,7 @@
       <svg class="status-item__belt" aria-hidden="true"><use href="#belt-open"/></svg>
     </button>
     <a class="status-item status-item--language" href="/" hreflang="pt-BR" lang="pt-BR" aria-label="Ler em português" title="Ler em português">PT</a>
-    <span class="status-item status-item--clock" id="menubar-clock" aria-hidden="true">Thu Oct 22 5:16 PM</span>
+    <span class="status-item status-item--clock" id="menubar-clock" aria-hidden="true">Mon Dec 28 5:16 PM</span>
   </div>
 </header>
 
@@ -101,8 +84,7 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero__copy" id="content">
       <h1 class="hero__title" id="hero-title">Six menu bar apps, now just one.</h1>
-      <p class="hero__lead">Toolbelt tucks away the icons that don't fit beside the notch, switches between windows, keeps what you copy, snaps windows from the keyboard, warns you when memory and disk run tight, and switches Claude Code accounts. All in a single process of about 15 MB.</p>
-      <p class="hero__replaces">One app instead of a menu bar organizer, a window switcher, a clipboard history, a window manager, a RAM and disk monitor, and the back-and-forth between Claude Code accounts.</p>
+      <p class="hero__lead">Toolbelt tucks away the icons that don't fit beside the notch, switches between windows, keeps what you copy, snaps windows from the keyboard, shows what is weighing on your Mac, and switches Claude Code accounts. All in a single process of about 20 MB.</p>
       <div class="hero__actions">
         <a class="button button--primary" href="/download">Download for macOS</a>
         <a class="button button--quiet" href="#features">See features</a>
@@ -116,57 +98,10 @@
     </div>
 
     <div class="hero__stage">
-      <img class="shot hero__shot" src="../assets/shots/en/belt-panel.webp" width="334" height="367" alt="Toolbelt panel open: hidden menu bar icons, Claude accounts with each one's usage, memory and disk, and the footer shortcuts." loading="lazy" decoding="async">
-      <div class="mac-panel" id="hero-panel" role="group" aria-label="Toolbelt panel open below the belt: hidden menu bar icons, Claude accounts with each one's usage, and the Mac's memory and disk.">
-        <p class="mac-panel__label">Hidden icons</p>
-        <div class="mac-panel__extras" aria-hidden="true">
-          <span><svg><use href="#glyph-cloud"/></svg></span>
-          <span><svg><use href="#glyph-music"/></svg></span>
-          <span><svg><use href="#glyph-shield"/></svg></span>
-          <span><svg><use href="#glyph-timer"/></svg></span>
-          <span><svg><use href="#glyph-display"/></svg></span>
-          <span><svg><use href="#glyph-keyboard"/></svg></span>
-          <span><svg><use href="#glyph-camera"/></svg></span>
-          <span><svg><use href="#glyph-bolt"/></svg></span>
-          <span><svg><use href="#glyph-bell"/></svg></span>
-          <span><svg><use href="#glyph-globe"/></svg></span>
-          <span><svg><use href="#glyph-headphones"/></svg></span>
-          <span><svg><use href="#glyph-battery"/></svg></span>
-        </div>
-        <div class="mac-panel__divider"></div>
-        <p class="mac-panel__label">Claude</p>
-        <div class="panel-account panel-account--active">
-          <span class="account-badge account-badge--one">1</span>
-          <span class="panel-account__text"><strong>personal</strong><span>you@example.com · 5h 22% · wk 41%</span></span>
-          <svg class="panel-account__check"><use href="#glyph-check"/></svg>
-          <svg class="panel-account__terminal"><use href="#glyph-terminal"/></svg>
-        </div>
-        <div class="panel-account">
-          <span class="account-badge account-badge--two">2</span>
-          <span class="panel-account__text"><span class="panel-account__name">work</span><span>you@company.com · 5h 63% · wk 18%</span></span>
-          <svg class="panel-account__terminal"><use href="#glyph-terminal"/></svg>
-        </div>
-        <div class="mac-panel__divider"></div>
-        <p class="mac-panel__label">System</p>
-        <div class="panel-meter">
-          <div class="panel-meter__line"><span class="panel-meter__title">Memory</span><span class="panel-meter__value">11.9 GB of 16 GB · 74%</span></div>
-          <div class="panel-meter__track"><span style="--ratio: 0.74"></span></div>
-        </div>
-        <p class="panel-note">Swap 1.2 GB · normal pressure</p>
-        <div class="panel-meter">
-          <div class="panel-meter__line"><span class="panel-meter__title">Disk</span><span class="panel-meter__value">210.4 GB free · 58%</span></div>
-          <div class="panel-meter__track"><span style="--ratio: 0.58"></span></div>
-        </div>
-        <p class="panel-report"><svg><use href="#glyph-report"/></svg>Full Mac report…</p>
-        <div class="mac-panel__divider"></div>
-        <div class="mac-panel__footer">
-          <span aria-hidden="true"><svg><use href="#glyph-clipboard"/></svg></span>
-          <span aria-hidden="true"><svg><use href="#glyph-arrange"/></svg></span>
-          <span aria-hidden="true"><svg><use href="#glyph-split"/></svg></span>
-          <span class="mac-panel__spacer"></span>
-          <button class="mac-panel__button" type="button" data-settings-page="general" aria-label="Open Settings"><svg aria-hidden="true"><use href="#glyph-gear"/></svg></button>
-          <span aria-hidden="true"><svg><use href="#glyph-power"/></svg></span>
-        </div>
+      <picture class="hero__shot"><source media="(prefers-color-scheme: dark)" srcset="../assets/shots/en/belt-panel.webp?v=8cb48347"><img class="shot" src="../assets/shots/en/belt-panel-light.webp?v=8cb48347" width="334" height="468" alt="Toolbelt panel open: hidden menu bar icons, Claude accounts with each one's usage, memory and CPU charts, disk, the three apps using the most memory and the footer shortcuts." loading="lazy" decoding="async"></picture>
+      <div class="belt-panel" id="hero-panel" role="group" aria-label="Toolbelt panel open below the belt">
+        <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/shots/en/belt-panel.webp?v=8cb48347"><img class="shot" src="../assets/shots/en/belt-panel-light.webp?v=8cb48347" width="334" height="468" alt="Toolbelt panel open: hidden menu bar icons, Claude accounts with each one's usage, memory and CPU charts, disk, the three apps using the most memory and the footer shortcuts." decoding="async" fetchpriority="high"></picture>
+        <button class="belt-panel__settings" type="button" data-settings-page="general" aria-label="Open Settings"></button>
       </div>
     </div>
   </section>
@@ -177,10 +112,10 @@
       <p class="section-lead">Six modules you turn on and off one by one in Settings. Every shortcut can be changed.</p>
       <ul class="overview__list">
         <li><a href="#menu-bar"><strong>Menu bar</strong><span>Icons that don't fit move to a panel below the belt.</span></a></li>
-        <li><a href="#window-switcher"><strong>Window switcher</strong><span>Every open window, with search and keyboard actions.</span></a></li>
+        <li><a href="#window-switcher"><strong>Window switcher</strong><span>Every window, even hidden ones and those on other desktops.</span></a></li>
         <li><a href="#clipboard"><strong>Clipboard</strong><span>Copied text, images and screenshots, ready to paste.</span></a></li>
         <li><a href="#windows"><strong>Windows</strong><span>Halves, thirds and corners with ⌃⌥ shortcuts.</span></a></li>
-        <li><a href="#monitor"><strong>System monitor</strong><span>Memory, swap and disk, with a heads-up before you run out.</span></a></li>
+        <li><a href="#monitor"><strong>Mac monitor</strong><span>Memory and CPU in charts, and actions to free up memory.</span></a></li>
         <li><a href="#claude"><strong>Claude accounts</strong><span>Switch Claude Code accounts and see each one's usage.</span></a></li>
       </ul>
     </div>
@@ -202,7 +137,7 @@
         <div class="shot-stage">
           <div class="shot-window">
             <div class="shot-window__bar" aria-hidden="true"><span class="shot-window__lights"><span></span><span></span><span></span></span><span class="shot-window__title">Menu bar</span></div>
-            <img class="shot-window__page" src="../assets/shots/en/settings-menuBar.webp" width="580" height="1428" alt="Toolbelt Settings on the Menu bar page: the What stays in the menu bar section, with the icons kept in the menu bar (Weather, Now Playing, Bluetooth, Wi‑Fi, Battery, Control Center and Clock) and the ones hidden in the belt." loading="lazy" decoding="async">
+            <img class="shot-window__page" src="../assets/shots/en/settings-menuBar.webp?v=8cb48347" width="580" height="1437" alt="Toolbelt Settings on the Menu bar page: the What stays in the menu bar section, with the icons kept in the menu bar (Weather, Now Playing, Bluetooth, Wi‑Fi, Battery, Control Center and Clock) and the ones hidden in the belt." loading="lazy" decoding="async">
           </div>
         </div>
         <figcaption class="how">
@@ -228,12 +163,13 @@
           <li><span class="feature__key"><kbd>⌥</kbd><kbd>`</kbd></span> shows only the current app's windows.</li>
           <li><span class="feature__key">With the panel open</span> <kbd>W</kbd> closes the window, <kbd>M</kbd> minimizes it, <kbd>H</kbd> hides the app and <kbd>Q</kbd> quits it.</li>
           <li><span class="feature__key"><kbd>/</kbd> searches</span> by window title or app name; confirm with <kbd>⏎</kbd>.</li>
+          <li><span class="feature__key">Nothing left behind</span>: minimized windows, hidden apps and other desktops show up with a mark for their state.</li>
           <li><span class="feature__key">Window thumbnails</span>, if you want them. They're kept in memory only, 24 at most.</li>
         </ul>
       </div>
       <figure class="feature__art feature__art--shot">
         <div class="shot-stage">
-          <img class="shot" src="../assets/shots/en/window-switcher.webp" width="860" height="166" alt="Toolbelt's window switcher with six open windows (Safari, Terminal, Notes, Mail, Calendar and Finder), Terminal selected and the action keys in the footer." loading="lazy" decoding="async">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/shots/en/window-switcher.webp?v=8cb48347"><img class="shot" src="../assets/shots/en/window-switcher-light.webp?v=8cb48347" width="860" height="166" alt="Toolbelt's window switcher with six open windows (Safari, Terminal, Notes, Mail, Calendar and Finder), Terminal selected and the action keys in the footer." loading="lazy" decoding="async"></picture>
         </div>
         <figcaption class="how">
           <p class="how__title">How it works</p>
@@ -255,6 +191,7 @@
         <p><kbd>⌥</kbd><kbd>⌘</kbd><kbd>V</kbd> opens a panel with your latest text, images and screenshots. Pick one with the mouse, the arrow keys or the numbers 1 to 0, and it's pasted into the app you were using.</p>
         <ul class="feature__points">
           <li><span class="feature__key">Screenshots</span> saved with <kbd>⌘</kbd><kbd>⇧</kbd><kbd>3</kbd>, <kbd>4</kbd> or <kbd>5</kbd> land in the history on their own.</li>
+          <li><span class="feature__key">Pin what you always use</span>: <kbd>⌘</kbd><kbd>P</kbd> keeps an item at the top and <kbd>⌘</kbd><kbd>⌫</kbd> deletes it. Each item shows the app it came from.</li>
           <li><span class="feature__key">Passwords stay out</span>: anything copied from password managers and the apps you choose to ignore is never stored.</li>
           <li><span class="feature__key">Daily archive</span>, if you turn it on: one .md file per day with the time and source app, and images in a subfolder.</li>
           <li><span class="feature__key">Your way</span>: theme, glass, frosted or solid, width, font, corners and where the panel opens.</li>
@@ -262,7 +199,7 @@
       </div>
       <figure class="feature__art feature__art--shot">
         <div class="shot-stage">
-          <img class="shot" src="../assets/shots/en/clipboard-picker.webp" width="420" height="252" alt="Toolbelt's clipboard history with six numbered items: a git command, a screenshot, a link, a note, a Homebrew command and an address; the first one is selected." loading="lazy" decoding="async">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/shots/en/clipboard-picker.webp?v=8cb48347"><img class="shot" src="../assets/shots/en/clipboard-picker-light.webp?v=8cb48347" width="420" height="252" alt="Toolbelt's clipboard history with six numbered items and the app each one came from: an address pinned at the top, a git command, a screenshot, a link, a note and a Homebrew command." loading="lazy" decoding="async"></picture>
         </div>
         <figcaption class="how">
           <p class="how__title">How it works</p>
@@ -281,7 +218,7 @@
     <div class="container">
       <div class="feature__copy feature__copy--wide">
         <h2 class="section-title" id="windows-title">Windows in place, hands on the keyboard</h2>
-        <p><kbd>⌃</kbd><kbd>⌥</kbd> shortcuts that snap the front window without leaving the keyboard. Halves, thirds, two thirds, corners, center, full screen and moving between displays, with whatever gap between windows you like.</p>
+        <p><kbd>⌃</kbd><kbd>⌥</kbd> shortcuts that snap the front window without leaving the keyboard. Halves, thirds, two thirds, corners, center, full screen and moving between displays, with whatever gap between windows you like. <kbd>⌃⌥⌫</kbd> puts the window back to its previous size.</p>
         <p class="feature__more"><button class="text-button" type="button" data-settings-page="windows">See and re-record the shortcuts in Settings<svg aria-hidden="true"><use href="#glyph-chevron"/></svg></button></p>
       </div>
       <ul class="layouts" aria-label="Window shortcuts">
@@ -306,44 +243,33 @@
   </section>
 
   <section class="feature" id="monitor" aria-labelledby="monitor-title">
-    <div class="container feature__grid">
+    <div class="container feature__grid feature__grid--stacked">
       <div class="feature__copy">
-        <h2 class="section-title" id="monitor-title">Memory and disk in view, with a heads-up before they run out</h2>
-        <p>RAM in use, swap and free disk space show up in the menu bar or in the belt's panel. When the disk crosses its limit, swap grows too large or memory pressure rises, you get a notification, and the icon turns orange or red until things are back to normal.</p>
+        <h2 class="section-title section-title--wide" id="monitor-title">See what is weighing on your Mac, and really free up memory</h2>
+        <p>Memory and CPU in charts, with the history of the last few hours, and a list of what uses the most, already adding up each app's helper processes. Right there you can quit an app, reopen it, or close all the idle ones at once.</p>
         <ul class="feature__points">
-          <li><span class="feature__key">One alert at a time</span>: each warning shows up once and only comes back after everything is back to normal.</li>
-          <li><span class="feature__key">Your own limits</span>: by default, less than 10% free disk and more than 4 GB of swap.</li>
-          <li><span class="feature__key">Mac report</span> with battery, storage, memory, CPU, processes, security and network. It only runs when you open it.</li>
+          <li><span class="feature__key">No tricks</span>: memory comes back because the app was quit, and Toolbelt shows how much was freed.</li>
+          <li><span class="feature__key">Only suggests idle apps</span>: never the front app, nor anything playing sound, using the CPU or running other programs.</li>
+          <li><span class="feature__key">A heads-up before it runs out</span>: when disk, swap or memory pressure crosses your limit, a notification names the app using the most.</li>
+          <li><span class="feature__key">Mac report</span> with battery, storage, largest folders, security and network. It only runs when you open it.</li>
         </ul>
-        <p class="feature__more"><button class="text-button" type="button" data-settings-page="system">See alerts and limits in Settings<svg aria-hidden="true"><use href="#glyph-chevron"/></svg></button></p>
       </div>
-      <figure class="feature__art">
-        <div class="alert-scene" role="img" aria-label="Menu bar with the monitor in orange showing 74% memory and 14.8 GB free, and a Toolbelt notification warning that the disk is almost full.">
-          <div class="alert-scene__bar">
-            <span class="alert-scene__monitor"><svg><use href="#glyph-chip"/></svg>74% · 14.8 GB</span>
-            <svg class="alert-scene__glyph"><use href="#belt-closed"/></svg>
-            <svg class="alert-scene__glyph"><use href="#glyph-wifi"/></svg>
-            <span>5:16 PM</span>
-          </div>
-          <div class="notification">
-            <span class="notification__icon"><svg><use href="#belt-closed"/></svg></span>
-            <span class="notification__text"><strong>Toolbelt</strong><span>Disk almost full: 14.8 GB free (7%).</span></span>
-            <span class="notification__time">now</span>
-          </div>
-          <div class="mac-panel mac-panel--compact">
-            <p class="mac-panel__label">System</p>
-            <div class="panel-meter">
-              <div class="panel-meter__line"><span class="panel-meter__title">Memory</span><span class="panel-meter__value">11.8 GB of 16 GB · 74%</span></div>
-              <div class="panel-meter__track"><span style="--ratio: 0.74"></span></div>
-            </div>
-            <p class="panel-note">Swap 3.1 GB · normal pressure</p>
-            <div class="panel-meter">
-              <div class="panel-meter__line"><span class="panel-meter__title">Disk</span><span class="panel-meter__value">14.8 GB free · 93%</span></div>
-              <div class="panel-meter__track panel-meter__track--warning"><span style="--ratio: 0.93"></span></div>
-            </div>
-            <p class="panel-report"><svg><use href="#glyph-report"/></svg>Full Mac report…</p>
+      <figure class="feature__art feature__art--shot">
+        <div class="shot-stage">
+          <div class="shot-window shot-window--adaptive">
+            <div class="shot-window__bar" aria-hidden="true"><span class="shot-window__lights"><span></span><span></span><span></span></span><span class="shot-window__title">Mac monitor</span></div>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/shots/en/monitor.webp?v=8cb48347"><img class="shot-window__page shot-window__page--monitor" src="../assets/shots/en/monitor-light.webp?v=8cb48347" width="860" height="1224" alt="Mac monitor in Toolbelt: charts for memory (12 GB of 16 GB, normal pressure) and CPU (18%), swap, disk, and the Free up memory section with the heaviest app and two idle apps to quit." loading="lazy" decoding="async"></picture>
           </div>
         </div>
+        <figcaption class="how">
+          <p class="how__title">How it works</p>
+          <ol class="how__steps">
+            <li>In the belt's panel, see the three apps using the most memory. The × quits one of them.</li>
+            <li>In Monitor and free up memory, review the idle apps and quit them all at once.</li>
+            <li>An app with unsaved work asks before closing, as always.</li>
+          </ol>
+          <p class="feature__more"><button class="text-button" type="button" data-settings-page="system">See alerts and limits in Settings<svg aria-hidden="true"><use href="#glyph-chevron"/></svg></button></p>
+        </figcaption>
       </figure>
     </div>
   </section>
@@ -386,12 +312,12 @@
     <div class="container light__grid">
       <div class="light__copy">
         <h2 class="section-title" id="light-title">Light, and everything stays on your Mac</h2>
-        <p>One process instead of six. Toolbelt reacts to system events, like switching apps, a file changing or the time of the next reset, instead of constantly scanning your Mac, and it sits at 0% CPU when you're not using it.</p>
-        <p>No account, no telemetry. What you copy, your Claude usage and your system stats never leave your computer. The only thing it looks up online is whether there's a new version.</p>
+        <p>One process instead of six. Toolbelt reacts to system events, like switching apps, a file changing or the time of the next reset, and it sits at 0% CPU when you're not using it.</p>
+        <p>No account, no telemetry. What you copy, your Claude usage and your system stats never leave your computer. Online, it only checks for a new version and, if you allow it, sends the technical report when it quits because of an error.</p>
       </div>
-      <div class="activity" role="img" aria-label="Activity Monitor showing the Toolbelt process using 13.2 MB of memory and 0.0% CPU.">
+      <div class="activity" role="img" aria-label="Activity Monitor showing the Toolbelt process using 21 MB of memory and 0.0% CPU.">
         <div class="activity__head"><span>Process</span><span>Memory</span><span>% CPU</span></div>
-        <div class="activity__row"><span class="activity__name"><svg><use href="#belt-closed"/></svg>Toolbelt</span><span>13.2 MB</span><span>0.0</span></div>
+        <div class="activity__row"><span class="activity__name"><svg><use href="#belt-closed"/></svg>Toolbelt</span><span>21.0 MB</span><span>0.0</span></div>
       </div>
     </div>
   </section>
@@ -404,10 +330,10 @@
       </div>
       <figure class="feature__art">
         <div class="update-scene" role="img" aria-label="Update section in the Toolbelt panel with the Update button, and the system notification with the Update Now button.">
-          <img class="shot update-scene__shot" src="../assets/shots/en/belt-panel-update.webp" width="334" height="293" alt="Toolbelt panel with the Update section: Toolbelt 0.3.0 available, with the Update button." loading="lazy" decoding="async">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/shots/en/belt-panel-update.webp?v=8cb48347"><img class="shot update-scene__shot" src="../assets/shots/en/belt-panel-update-light.webp?v=8cb48347" width="334" height="293" alt="Toolbelt panel with the Update section: Toolbelt 0.4.0 available, with the Update button." loading="lazy" decoding="async"></picture>
           <div class="notification notification--update">
             <span class="notification__icon"><svg><use href="#belt-closed"/></svg></span>
-            <span class="notification__text"><strong>Toolbelt 0.3.0 available</strong><span>You're on 0.2.0. Update with one click.</span></span>
+            <span class="notification__text"><strong>Toolbelt 0.4.0 available</strong><span>You're on 0.3.0. Update with one click.</span></span>
             <span class="notification__action">Update Now</span>
           </div>
         </div>
@@ -452,8 +378,8 @@
           <p>Open the .dmg and drag Toolbelt into the Applications folder.</p>
         </li>
         <li>
-          <h3>Open it and allow Accessibility</h3>
-          <p>The first time, turn Toolbelt on in System Settings › Privacy &amp; Security › Accessibility. The belt shows up in the menu bar.</p>
+          <h3>Open it and pick what to turn on</h3>
+          <p>A welcome window shows the modules and asks for Accessibility, in System Settings › Privacy &amp; Security. Then the belt shows up in the menu bar.</p>
         </li>
       </ol>
       <div class="install__brew">
@@ -474,7 +400,7 @@
       <div class="faq__list">
         <details>
           <summary>Is Toolbelt safe?</summary>
-          <p>It's signed with a Developer ID and notarized by Apple: macOS checks the signature before opening it and doesn't show the "can't be verified" warning. It runs only on your Mac, with no account and no telemetry.</p>
+          <p>It's signed with a Developer ID and notarized by Apple: macOS checks the signature before opening it and doesn't show the "can't be verified" warning. It runs only on your Mac, with no account and no telemetry; a crash report is only sent with your permission.</p>
         </details>
         <details>
           <summary>Is it open source?</summary>
@@ -485,8 +411,12 @@
           <p>No need to uninstall anything. If you already use another app to switch windows, organize the menu bar, snap windows or keep a clipboard history, quit it and remove it from your login items: the shortcuts are the same and both would compete for the menu bar.</p>
         </details>
         <details>
+          <summary>Does the free up memory button really work?</summary>
+          <p>It works because it quits or reopens the apps you choose, and shows how much came back. macOS already uses free memory as cache and gives it back when needed, so emptying the cache rarely makes the Mac faster: the option is there, with that note next to it.</p>
+        </details>
+        <details>
           <summary>Does Toolbelt use the internet?</summary>
-          <p>Only to check for a new version and to download it when you ask. Clipboard history, Claude usage and system stats stay on your Mac.</p>
+          <p>To check for a new version and download it when you ask, and to send the developer what you choose: a problem or suggestion you write, and the technical report of a crash, only with your permission (the app asks the first time). Clipboard history, Claude usage and system stats stay on your Mac.</p>
         </details>
         <details>
           <summary>Can I use just some of the modules?</summary>
@@ -503,7 +433,7 @@
 
 <footer class="site-footer">
   <div class="container site-footer__inner">
-    <p class="site-footer__brand"><svg aria-hidden="true"><use href="#belt-closed"/></svg>Toolbelt <span class="site-footer__version">v0.2.5 · <a href="https://github.com/nandobrazil/toolbelt/blob/main/LICENSE">GPL-3.0 license</a></span></p>
+    <p class="site-footer__brand"><svg aria-hidden="true"><use href="#belt-closed"/></svg>Toolbelt <span class="site-footer__version">v0.3.0 · <a href="https://github.com/nandobrazil/toolbelt/blob/main/LICENSE">GPL-3.0 license</a></span></p>
     <nav class="site-footer__links" aria-label="Footer">
       <a href="/download">Download</a>
       <a class="github-link" href="https://github.com/nandobrazil/toolbelt"><svg aria-hidden="true"><use href="#glyph-star"/></svg>Star it on GitHub</a>
@@ -513,7 +443,7 @@
     </nav>
   </div>
 </footer>
-<dialog class="settings-dialog" id="settings-dialog" data-shots-version="20261023b" role="dialog" aria-modal="true" aria-label="Toolbelt Settings" data-shots="../assets/shots/en/" data-alt-prefix="Toolbelt Settings, page ">
+<dialog class="settings-dialog" id="settings-dialog" data-shots-version="8cb48347" role="dialog" aria-modal="true" aria-label="Toolbelt Settings" data-shots="../assets/shots/en/" data-alt-prefix="Toolbelt Settings, page ">
   <div class="settings-window">
     <div class="settings-window__sidebar">
       <div class="settings-window__lights">
@@ -522,12 +452,12 @@
         <span class="settings-window__light settings-window__light--zoom" aria-hidden="true"></span>
       </div>
       <div class="settings-window__tabs" role="tablist" aria-orientation="vertical" aria-label="Settings sections">
-        <button class="settings-tab" type="button" role="tab" id="settings-tab-general" aria-controls="settings-page" aria-selected="true" tabindex="0" data-page="general" data-width="580" data-height="1023"><svg aria-hidden="true"><use href="#sf-gear"/></svg><span>General</span></button>
-        <button class="settings-tab" type="button" role="tab" id="settings-tab-menuBar" aria-controls="settings-page" aria-selected="false" tabindex="-1" data-page="menuBar" data-width="580" data-height="1428"><svg aria-hidden="true"><use href="#sf-menubar"/></svg><span>Menu bar</span></button>
-        <button class="settings-tab" type="button" role="tab" id="settings-tab-switcher" aria-controls="settings-page" aria-selected="false" tabindex="-1" data-page="switcher" data-width="580" data-height="611"><svg aria-hidden="true"><use href="#sf-switcher"/></svg><span>Switch windows</span></button>
+        <button class="settings-tab" type="button" role="tab" id="settings-tab-general" aria-controls="settings-page" aria-selected="true" tabindex="0" data-page="general" data-width="580" data-height="996"><svg aria-hidden="true"><use href="#sf-gear"/></svg><span>General</span></button>
+        <button class="settings-tab" type="button" role="tab" id="settings-tab-menuBar" aria-controls="settings-page" aria-selected="false" tabindex="-1" data-page="menuBar" data-width="580" data-height="1437"><svg aria-hidden="true"><use href="#sf-menubar"/></svg><span>Menu bar</span></button>
+        <button class="settings-tab" type="button" role="tab" id="settings-tab-switcher" aria-controls="settings-page" aria-selected="false" tabindex="-1" data-page="switcher" data-width="580" data-height="649"><svg aria-hidden="true"><use href="#sf-switcher"/></svg><span>Switch windows</span></button>
         <button class="settings-tab" type="button" role="tab" id="settings-tab-clipboard" aria-controls="settings-page" aria-selected="false" tabindex="-1" data-page="clipboard" data-width="580" data-height="1455"><svg aria-hidden="true"><use href="#glyph-clipboard"/></svg><span>Clipboard</span></button>
-        <button class="settings-tab" type="button" role="tab" id="settings-tab-windows" aria-controls="settings-page" aria-selected="false" tabindex="-1" data-page="windows" data-width="580" data-height="1020"><svg aria-hidden="true"><use href="#glyph-split"/></svg><span>Windows</span></button>
-        <button class="settings-tab" type="button" role="tab" id="settings-tab-system" aria-controls="settings-page" aria-selected="false" tabindex="-1" data-page="system" data-width="580" data-height="694"><svg aria-hidden="true"><use href="#sf-gauge"/></svg><span>System monitor</span></button>
+        <button class="settings-tab" type="button" role="tab" id="settings-tab-windows" aria-controls="settings-page" aria-selected="false" tabindex="-1" data-page="windows" data-width="580" data-height="1062"><svg aria-hidden="true"><use href="#glyph-split"/></svg><span>Windows</span></button>
+        <button class="settings-tab" type="button" role="tab" id="settings-tab-system" aria-controls="settings-page" aria-selected="false" tabindex="-1" data-page="system" data-width="580" data-height="707"><svg aria-hidden="true"><use href="#sf-gauge"/></svg><span>System monitor</span></button>
         <button class="settings-tab" type="button" role="tab" id="settings-tab-claude" aria-controls="settings-page" aria-selected="false" tabindex="-1" data-page="claude" data-width="580" data-height="579"><svg aria-hidden="true"><use href="#sf-sparkle"/></svg><span>Claude accounts</span></button>
         <button class="settings-tab" type="button" role="tab" id="settings-tab-support" aria-controls="settings-page" aria-selected="false" tabindex="-1" data-page="support" data-width="580" data-height="495"><svg aria-hidden="true"><use href="#sf-lifebuoy"/></svg><span>Help & reports</span></button>
         <button class="settings-tab" type="button" role="tab" id="settings-tab-about" aria-controls="settings-page" aria-selected="false" tabindex="-1" data-page="about" data-width="580" data-height="470"><svg aria-hidden="true"><use href="#sf-info"/></svg><span>About</span></button>
