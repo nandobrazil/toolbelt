@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img alt="macOS 14 ou mais recente" src="https://img.shields.io/badge/macOS-14%2B-111?logo=apple&logoColor=white">
+  <img alt="macOS 15 ou mais recente" src="https://img.shields.io/badge/macOS-15%2B-111?logo=apple&logoColor=white">
   <img alt="Apple Silicon e Intel" src="https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-111">
   <img alt="Notarizado pela Apple" src="https://img.shields.io/badge/notarizado-Developer%20ID-2ea44f">
   <img alt="Última versão" src="https://img.shields.io/github/v/release/nandobrazil/toolbelt?color=C98446&label=vers%C3%A3o">
@@ -54,7 +54,7 @@ Pronto. O app é assinado com Developer ID e notarizado pela Apple, então abre 
 
 > **Vindo do AltTab, Ice/Bartender, Flycut ou Rectangle?** Feche-os antes (não precisa desinstalar): os atalhos e a função são os mesmos e um rouba o atalho do outro.
 
-**Requisitos:** macOS 14 Sonoma ou mais recente, Apple Silicon ou Intel. As contas do Claude e o relatório completo do sistema usam `python3` (vem com as Ferramentas de Linha de Comando do Xcode).
+**Requisitos:** macOS 15 Sequoia ou mais recente, Apple Silicon ou Intel. No macOS 14, use a [versão 0.2.5](https://github.com/nandobrazil/toolbelt/releases/tag/v0.2.5). As contas do Claude e o relatório completo do sistema usam `python3` (vem com as Ferramentas de Linha de Comando do Xcode).
 
 **Desinstalar:** feche pelo menu do cinto (**Sair do Toolbelt**) e apague o app de Aplicativos. As configurações ficam em `~/Library/Preferences/dev.oconde.toolbelt.plist` e o histórico em `~/Library/Application Support/Toolbelt`.
 
@@ -128,7 +128,7 @@ O `create-signing-identity.sh` cria uma vez o certificado local, que mantém as 
 - [Estado e decisões](docs/progress.md)
 - [Landing e prévia do app](docs/landing.md)
 
-Contribuições são bem-vindas: abra uma issue para bugs e ideias, ou um pull request. Os testes (`swift test`) rodam no macOS 14, 15 e 26 a cada mudança. Falhas e sugestões também podem ser enviadas de dentro do app, em **Configurações → Ajuda e relatórios**.
+Contribuições são bem-vindas: abra uma issue para bugs e ideias, ou um pull request. Os testes (`swift test`) rodam no macOS 15 e 26 a cada mudança. Falhas e sugestões também podem ser enviadas de dentro do app, em **Configurações → Ajuda e relatórios**.
 
 ## Licença
 

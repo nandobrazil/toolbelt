@@ -31,7 +31,7 @@ Onde cada coisa fica:
 
 ## Automático: push na main
 
-O workflow `compatibility.yml` ("Compatibilidade e release") roda a cada push na `main` que mexa no app. Primeiro a matriz macOS 14/15/26 (build, testes, app aberto por 20 s); se ela passar e o `VERSION` ainda não tiver release `v<versão>` (e o `CHANGELOG.md` tiver a seção `## <versão>`), o job **Release** num runner `macos-26`:
+O workflow `compatibility.yml` ("Compatibilidade e release") roda a cada push na `main` que mexa no app. Primeiro a matriz macOS 15/26 (build, testes, app aberto por 20 s); se ela passar e o `VERSION` ainda não tiver release `v<versão>` (e o `CHANGELOG.md` tiver a seção `## <versão>`), o job **Release** num runner `macos-26`:
 
 1. importa o Developer ID num keychain temporário (segredos `DEVELOPER_ID_P12`, `DEVELOPER_ID_P12_PASSWORD`);
 2. roda `scripts/release.sh` (build universal, assinatura, notarização com `NOTARY_APPLE_ID`/`NOTARY_TEAM_ID`/`NOTARY_PASSWORD`, DMG, zip, `latest.json`, chave `RADAR_KEY` embutida);

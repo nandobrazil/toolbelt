@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img alt="macOS 14 or later" src="https://img.shields.io/badge/macOS-14%2B-111?logo=apple&logoColor=white">
+  <img alt="macOS 15 or later" src="https://img.shields.io/badge/macOS-15%2B-111?logo=apple&logoColor=white">
   <img alt="Apple Silicon and Intel" src="https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-111">
   <img alt="Notarized by Apple" src="https://img.shields.io/badge/notarized-Developer%20ID-2ea44f">
   <img alt="Latest version" src="https://img.shields.io/github/v/release/nandobrazil/toolbelt?color=C98446&label=version">
@@ -54,7 +54,7 @@ That's it. The app is signed with a Developer ID and notarized by Apple, so it o
 
 > **Coming from AltTab, Ice/Bartender, Flycut or Rectangle?** Quit them first (no need to uninstall): they do the same jobs with the same shortcuts, and they'll keep stealing each other's keys.
 
-**Requirements:** macOS 14 Sonoma or later, Apple Silicon or Intel. Claude accounts and the full system report use `python3` (it comes with the Xcode Command Line Tools).
+**Requirements:** macOS 15 Sequoia or later, Apple Silicon or Intel. On macOS 14, use [version 0.2.5](https://github.com/nandobrazil/toolbelt/releases/tag/v0.2.5). Claude accounts and the full system report use `python3` (it comes with the Xcode Command Line Tools).
 
 **Uninstall:** quit from the belt's menu (**Quit Toolbelt**) and delete the app from Applications. Settings live in `~/Library/Preferences/dev.oconde.toolbelt.plist` and history in `~/Library/Application Support/Toolbelt`.
 
@@ -128,7 +128,7 @@ scripts/install.sh
 - [Status and decisions](docs/progress.md) (Portuguese)
 - [Landing and app preview](docs/landing.md) (Portuguese)
 
-Contributions are welcome: open an issue for bugs and ideas, or a pull request. Tests (`swift test`) run on macOS 14, 15 and 26 on every change. Crashes and suggestions can also be sent from inside the app, in **Settings → Help & reports**.
+Contributions are welcome: open an issue for bugs and ideas, or a pull request. Tests (`swift test`) run on macOS 15 and 26 on every change. Crashes and suggestions can also be sent from inside the app, in **Settings → Help & reports**.
 
 ## License
 

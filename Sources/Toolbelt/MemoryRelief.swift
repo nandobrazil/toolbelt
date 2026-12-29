@@ -72,7 +72,6 @@ enum MemoryRelief {
 
 enum AudibleApplications {
     static func current() -> Set<pid_t> {
-        guard #available(macOS 14.2, *) else { return [] }
         let processes = objectList(AudioObjectID(kAudioObjectSystemObject), selector: kAudioHardwarePropertyProcessObjectList)
         return Set(processes.compactMap { process in
             guard value(process, selector: kAudioProcessPropertyIsRunning, initial: UInt32(0)) == 1,

@@ -1,11 +1,12 @@
 # Progresso
 
-## Estado em 2026-12-28
+## Estado em 2026-12-29
 
-Versão 0.3.0 pronta na branch `sweep-0.3.0`, ainda não publicada: revisão completa do código, do produto e da landing. O resumo para o usuário está no `CHANGELOG.md`; o que vale saber para continuar:
+Versão 0.3.0 enviada para a `main`: revisão completa do código, do produto e da landing. O resumo para o usuário está no `CHANGELOG.md`; o que vale saber para continuar:
 
 - **Memória em uso prolongado:** a 0.2.5 do dono estava com 196 MB depois de nove dias. A causa encontrada foi a área de transferência: uma coluna a mais na tabela a cada abertura e imagens em tamanho real presas no cache. A cópia nova abriu com 21 MB. Falta medir de novo depois de alguns dias.
 - **Monitor:** a janela de relatório virou o monitor, com gráficos e ações para liberar memória. Regras de quem pode ser encerrado em `docs/architecture.md`.
+- **Mínimo macOS 15:** o GitHub aposentou as máquinas `macos-14`, e o dono preferiu exigir o 15 a publicar sem teste no 14. A 0.2.5 lê `minimumSystemVersion` e não oferece a 0.3.0 no macOS 14.
 - **Landing:** mostra o painel e o monitor reais, em claro e escuro, com verificador no deploy.
 
 | Item da 0.3.0 | Situação |
@@ -16,7 +17,7 @@ Versão 0.3.0 pronta na branch `sweep-0.3.0`, ainda não publicada: revisão com
 | ⌃⌥⌫, fixar e apagar na área de transferência | testes de unidade; **não usados pela tela** |
 | Janela de boas-vindas | desenhada nos dois idiomas; **não usada pela tela** |
 | Rotas, 404 e cabeçalhos do nginx | testados num contêiner; a política de segurança, no Chrome headless |
-| CI nos três macOS | **ainda não rodou**: nada foi enviado |
+| CI no macOS 15 e 26 | roda a cada push na `main`; ver a aba Actions |
 
 Ideia para depois: limpeza de disco (caches, lixo, DerivedData), a partir das maiores pastas que o relatório já lista.
 

@@ -178,8 +178,5 @@ func disabledMenuItem(_ title: String) -> NSMenuItem {
 }
 
 func sectionHeader(_ title: String) -> NSMenuItem {
-    if #available(macOS 14.0, *) {
-        return NSMenuItem.sectionHeader(title: title)
-    }
-    return disabledMenuItem(title)
+    NSMenuItem.sectionHeader(title: title)
 }

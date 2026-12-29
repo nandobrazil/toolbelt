@@ -108,7 +108,7 @@ for line in pathlib.Path(changelog).read_text().splitlines():
 manifest = {
     "version": version,
     "build": int(build),
-    "minimumSystemVersion": "14.0",
+    "minimumSystemVersion": "15.0",
     "archiveURL": f"{base_url.rstrip('/')}/{pathlib.Path(archive).name}",
     "archiveSHA256": hashlib.sha256(pathlib.Path(archive).read_bytes()).hexdigest(),
     "downloadPageURL": site_url,

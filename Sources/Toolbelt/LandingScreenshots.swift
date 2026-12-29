@@ -246,7 +246,7 @@ enum LandingScreenshots {
             UpdateRelease(
                 version: nextVersion,
                 build: 52,
-                minimumSystemVersion: "14.0",
+                minimumSystemVersion: "15.0",
                 archiveURL: URL(string: "https://toolbelt.oconde.dev/download")!,
                 archiveSHA256: "",
                 downloadPageURL: URL(string: "https://toolbelt.oconde.dev/")!,

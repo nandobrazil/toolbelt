@@ -13,6 +13,7 @@
 - Janela de boas-vindas para escolher os módulos e liberar a Acessibilidade.
 - Contas do Claude: nomes com apóstrofo funcionam no terminal e não aparece mais uma segunda conta que não existe.
 - Relatório do Mac em inglês, e Macs em outros idiomas abrem o app em inglês.
+- Agora requer o macOS 15 ou mais novo. No macOS 14, a 0.2.5 continua funcionando.
 
 ## 0.2.5
 
