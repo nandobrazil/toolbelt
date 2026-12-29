@@ -8,6 +8,8 @@ final class ClipboardModule: ToolbeltModule {
     let requiresAccessibility = true
 
     private static let pasteDelay: TimeInterval = 0.05
+    private static let pollInterval: TimeInterval = 0.5
+    private static let pollTolerance: TimeInterval = 0.2
     private static let ignoredTypes: Set<String> = [
         "org.nspasteboard.ConcealedType",
         "org.nspasteboard.TransientType",
@@ -20,6 +22,7 @@ final class ClipboardModule: ToolbeltModule {
     private lazy var picker = ClipboardPicker(store: store)
     private let screenshotWatcher = ScreenshotWatcher()
     private let archive = ClipboardArchive()
+    private let imageQueue = DispatchQueue(label: "dev.oconde.toolbelt.clipboard-images", qos: .userInitiated)
     private var lastChangeCount = NSPasteboard.general.changeCount
     private var pollTimer: Timer?
     private var hotKeyIdentifier: UInt32?
@@ -33,9 +36,10 @@ final class ClipboardModule: ToolbeltModule {
     func start() {
         store.load()
         lastChangeCount = NSPasteboard.general.changeCount
-        pollTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+        pollTimer = Timer.scheduledTimer(withTimeInterval: Self.pollInterval, repeats: true) { [weak self] _ in
             self?.capturePasteboardChange()
         }
+        pollTimer?.tolerance = Self.pollTolerance
         screenshotWatcher.onScreenshot = { [weak self] url in
             self?.captureScreenshotFile(url)
         }
@@ -120,42 +124,56 @@ final class ClipboardModule: ToolbeltModule {
 
         if let text = pasteboard.string(forType: .string),
            !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            store.addText(text)
+            store.addText(text, sourceApplication: sourceName)
             archive.appendText(text, sourceApplication: sourceName)
             return
         }
         guard settings.captureCopiedImages, !types.contains(NSPasteboard.PasteboardType.fileURL.rawValue) else { return }
-        let copiedImage = pasteboard.data(forType: .png)
-            ?? pasteboard.data(forType: .tiff).flatMap(Self.pngData(from:))
-        if let copiedImage {
-            store.addImage(pngData: copiedImage)
-            archive.appendImage(pngData: copiedImage, sourceApplication: sourceName)
+        if let png = pasteboard.data(forType: .png) {
+            storeImage(sourceApplication: sourceName, isArchived: true) { png }
+        } else if let tiff = pasteboard.data(forType: .tiff) {
+            storeImage(sourceApplication: sourceName, isArchived: true) { Self.pngData(from: tiff) }
+        }
+    }
+
+    private func storeImage(sourceApplication: String?, isArchived: Bool, loadPNG: @escaping () -> Data?) {
+        imageQueue.async { [weak self, store] in
+            guard let png = loadPNG(), let image = store.writeImage(pngData: png) else { return }
+            DispatchQueue.main.async {
+                store.addImage(image, sourceApplication: sourceApplication)
+                if isArchived {
+                    self?.archive.appendImage(pngData: png, sourceApplication: sourceApplication)
+                }
+            }
         }
     }
 
     private func captureScreenshotFile(_ url: URL) {
         NSLog("Toolbelt: screenshot detected at \(url.path)")
-        let data: Data
-        do {
-            data = try Data(contentsOf: url)
-        } catch {
-            NSLog("Toolbelt: cannot read screenshot: \(error.localizedDescription)")
-            return
-        }
-        let png = url.pathExtension.lowercased() == "png" ? data : Self.pngData(from: data)
-        if let png {
-            store.addImage(pngData: png)
+        storeImage(sourceApplication: nil, isArchived: false) {
+            do {
+                let data = try Data(contentsOf: url)
+                return url.pathExtension.lowercased() == "png" ? data : Self.pngData(from: data)
+            } catch {
+                NSLog("Toolbelt: cannot read screenshot: \(error.localizedDescription)")
+                return nil
+            }
         }
     }
 
     private func paste(_ entry: ClipboardEntry) {
         let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
         switch entry.kind {
         case .text:
+            pasteboard.clearContents()
             pasteboard.setString(entry.text ?? "", forType: .string)
         case .image:
-            guard let url = store.imageURL(for: entry), let png = try? Data(contentsOf: url) else { return }
+            guard let url = store.imageURL(for: entry), let png = try? Data(contentsOf: url) else {
+                NSLog("Toolbelt: the image of this history item is gone")
+                store.remove(entry)
+                return
+            }
+            pasteboard.clearContents()
             pasteboard.setData(png, forType: .png)
             if let tiff = NSImage(data: png)?.tiffRepresentation {
                 pasteboard.setData(tiff, forType: .tiff)

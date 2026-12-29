@@ -5,6 +5,13 @@ private final class PickerPanel: NSPanel {
 
     override var canBecomeKey: Bool { true }
 
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if event.modifierFlags.contains(.command), onKeyDown?(event) == true {
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
+
     override func keyDown(with event: NSEvent) {
         if onKeyDown?(event) != true {
             super.keyDown(with: event)
@@ -20,11 +27,17 @@ final class ClipboardPicker: NSObject, NSTableViewDataSource, NSTableViewDelegat
     private var imageRowHeight: CGFloat { CGFloat(appearance.imageHeight) }
     private var maximumHeight: CGFloat { CGFloat(appearance.maximumHeight) }
     private static let previewLength = 80
+    private static let previewSourceLength = 600
+    private static let thumbnailPixelsPerPoint: CGFloat = 2
+    private static let thumbnailAspectRatio: CGFloat = 2.5
+    private static let maximumSourceWidth: CGFloat = 90
 
     private let store: ClipboardStore
     private var panel: PickerPanel?
     private let tableView = NSTableView()
     private let queryLabel = NSTextField(labelWithString: "")
+    private let actionHintLabel = NSTextField(labelWithString: "")
+    private let emptyLabel = NSTextField(labelWithString: "")
     private var visibleEntries: [ClipboardEntry] = []
     private var query = ""
     private var onChoose: ((ClipboardEntry) -> Void)?
@@ -32,6 +45,23 @@ final class ClipboardPicker: NSObject, NSTableViewDataSource, NSTableViewDelegat
     init(store: ClipboardStore) {
         self.store = store
         super.init()
+        configureTable()
+    }
+
+    var columnCount: Int { tableView.numberOfColumns }
+
+    private func configureTable() {
+        tableView.addTableColumn(NSTableColumn(identifier: NSUserInterfaceItemIdentifier("entry")))
+        tableView.headerView = nil
+        tableView.backgroundColor = .clear
+        tableView.intercellSpacing = NSSize(width: 0, height: 2)
+        tableView.style = .plain
+        tableView.selectionHighlightStyle = .regular
+        tableView.refusesFirstResponder = true
+        tableView.dataSource = self
+        tableView.delegate = self
+        tableView.target = self
+        tableView.action = #selector(rowClicked)
     }
 
     var isVisible: Bool { panel?.isVisible ?? false }
@@ -41,7 +71,6 @@ final class ClipboardPicker: NSObject, NSTableViewDataSource, NSTableViewDelegat
         self.onChoose = onChoose
         query = ""
         refreshEntries()
-        guard !store.entries.isEmpty else { return }
 
         let panel = PickerPanel(
             contentRect: NSRect(x: 0, y: 0, width: width, height: 200),
@@ -77,6 +106,9 @@ final class ClipboardPicker: NSObject, NSTableViewDataSource, NSTableViewDelegat
         panel.delegate = nil
         panel.orderOut(nil)
         self.panel = nil
+        visibleEntries.removeAll()
+        tableView.reloadData()
+        store.releaseThumbnails()
     }
 
     func windowDidResignKey(_ notification: Notification) {
@@ -103,22 +135,23 @@ final class ClipboardPicker: NSObject, NSTableViewDataSource, NSTableViewDelegat
 
         queryLabel.font = .systemFont(ofSize: 12, weight: .medium)
         queryLabel.textColor = .secondaryLabelColor
+        queryLabel.lineBreakMode = .byTruncatingTail
+        queryLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         queryLabel.translatesAutoresizingMaskIntoConstraints = false
         updateQueryLabel()
 
-        let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("entry"))
-        column.width = width - 16
-        tableView.addTableColumn(column)
-        tableView.headerView = nil
-        tableView.backgroundColor = .clear
-        tableView.intercellSpacing = NSSize(width: 0, height: 2)
-        tableView.style = .plain
-        tableView.selectionHighlightStyle = .regular
-        tableView.refusesFirstResponder = true
-        tableView.dataSource = self
-        tableView.delegate = self
-        tableView.target = self
-        tableView.action = #selector(rowClicked)
+        tableView.tableColumns.first?.width = width - 16
+
+        actionHintLabel.font = .systemFont(ofSize: 11)
+        actionHintLabel.textColor = .tertiaryLabelColor
+        actionHintLabel.stringValue = String(localized: "⌘P fixa · ⌘⌫ apaga")
+        actionHintLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        actionHintLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        emptyLabel.font = .systemFont(ofSize: CGFloat(appearance.fontSize))
+        emptyLabel.textColor = .secondaryLabelColor
+        emptyLabel.alignment = .center
+        emptyLabel.translatesAutoresizingMaskIntoConstraints = false
 
         let scrollView = NSScrollView()
         scrollView.documentView = tableView
@@ -128,11 +161,18 @@ final class ClipboardPicker: NSObject, NSTableViewDataSource, NSTableViewDelegat
         scrollView.translatesAutoresizingMaskIntoConstraints = false
 
         background.addSubview(queryLabel)
+        background.addSubview(actionHintLabel)
         background.addSubview(scrollView)
+        background.addSubview(emptyLabel)
         NSLayoutConstraint.activate([
             queryLabel.leadingAnchor.constraint(equalTo: background.leadingAnchor, constant: 12),
-            queryLabel.trailingAnchor.constraint(equalTo: background.trailingAnchor, constant: -12),
+            queryLabel.trailingAnchor.constraint(lessThanOrEqualTo: actionHintLabel.leadingAnchor, constant: -8),
             queryLabel.topAnchor.constraint(equalTo: background.topAnchor, constant: 8),
+            actionHintLabel.trailingAnchor.constraint(equalTo: background.trailingAnchor, constant: -12),
+            actionHintLabel.firstBaselineAnchor.constraint(equalTo: queryLabel.firstBaselineAnchor),
+            emptyLabel.leadingAnchor.constraint(equalTo: background.leadingAnchor, constant: 16),
+            emptyLabel.trailingAnchor.constraint(equalTo: background.trailingAnchor, constant: -16),
+            emptyLabel.centerYAnchor.constraint(equalTo: scrollView.centerYAnchor),
             scrollView.leadingAnchor.constraint(equalTo: background.leadingAnchor, constant: 6),
             scrollView.trailingAnchor.constraint(equalTo: background.trailingAnchor, constant: -6),
             scrollView.topAnchor.constraint(equalTo: background.topAnchor, constant: Self.headerHeight),
@@ -169,7 +209,8 @@ final class ClipboardPicker: NSObject, NSTableViewDataSource, NSTableViewDelegat
         let rowsHeight = visibleEntries.reduce(CGFloat(0)) { total, entry in
             total + rowHeight(for: entry) + tableView.intercellSpacing.height
         }
-        return min(maximumHeight, max(rowsHeight, textRowHeight) + Self.headerHeight + 8)
+        let minimumRowsHeight = visibleEntries.isEmpty ? textRowHeight * 3 : textRowHeight
+        return min(maximumHeight, max(rowsHeight, minimumRowsHeight) + Self.headerHeight + 8)
     }
 
     private func resizeAndPosition() {
@@ -188,14 +229,12 @@ final class ClipboardPicker: NSObject, NSTableViewDataSource, NSTableViewDelegat
     }
 
     private func refreshEntries() {
-        let normalizedQuery = query.lowercased()
-        visibleEntries = store.entries.filter { entry in
-            guard !normalizedQuery.isEmpty else { return true }
-            switch entry.kind {
-            case .text: return entry.text?.lowercased().contains(normalizedQuery) ?? false
-            case .image: return "imagem image print screenshot".contains(normalizedQuery)
-            }
-        }
+        visibleEntries = query.isEmpty ? store.displayEntries : store.displayEntries.filter { $0.matches(query) }
+        emptyLabel.isHidden = !visibleEntries.isEmpty
+        emptyLabel.stringValue = query.isEmpty
+            ? String(localized: "Nada copiado ainda. O que você copiar aparece aqui.")
+            : String(localized: "Nada encontrado para “\(query)”")
+        actionHintLabel.isHidden = visibleEntries.isEmpty
         tableView.reloadData()
     }
 
@@ -203,13 +242,16 @@ final class ClipboardPicker: NSObject, NSTableViewDataSource, NSTableViewDelegat
         if !query.isEmpty {
             queryLabel.stringValue = String(localized: "Filtro: \(query)")
         } else if AppSettings.shared.values.clipboard.pasteAutomatically {
-            queryLabel.stringValue = String(localized: "Histórico · digite para filtrar · 1–9 e 0 colam direto")
+            queryLabel.stringValue = String(localized: "Digite para filtrar · 1–9 e 0 colam")
         } else {
-            queryLabel.stringValue = String(localized: "Histórico · digite para filtrar · 1–9 e 0 copiam direto")
+            queryLabel.stringValue = String(localized: "Digite para filtrar · 1–9 e 0 copiam")
         }
     }
 
     private func handleKey(_ event: NSEvent) -> Bool {
+        if event.modifierFlags.intersection(.deviceIndependentFlagsMask).contains(.command) {
+            return handleCommandKey(event)
+        }
         switch event.keyCode {
         case 53:
             close()
@@ -233,10 +275,7 @@ final class ClipboardPicker: NSObject, NSTableViewDataSource, NSTableViewDelegat
         }
         guard let characters = event.charactersIgnoringModifiers, !characters.isEmpty else { return false }
         if query.isEmpty, let digit = Int(characters), characters.count == 1 {
-            let index = digit == 0 ? 9 : digit - 1
-            if index < visibleEntries.count {
-                choose(visibleEntries[index])
-            }
+            chooseEntry(numbered: digit)
             return true
         }
         if event.modifierFlags.intersection([.command, .control]).isEmpty {
@@ -245,6 +284,40 @@ final class ClipboardPicker: NSObject, NSTableViewDataSource, NSTableViewDelegat
             return true
         }
         return false
+    }
+
+    private func handleCommandKey(_ event: NSEvent) -> Bool {
+        if event.keyCode == 51 {
+            changeSelectedEntry(store.remove)
+            return true
+        }
+        let characters = event.charactersIgnoringModifiers?.lowercased() ?? ""
+        if characters == "p" {
+            changeSelectedEntry(store.togglePin)
+            return true
+        }
+        if let digit = Int(characters) {
+            chooseEntry(numbered: digit)
+            return true
+        }
+        return false
+    }
+
+    private func chooseEntry(numbered digit: Int) {
+        let index = digit == 0 ? 9 : digit - 1
+        guard visibleEntries.indices.contains(index) else { return }
+        choose(visibleEntries[index])
+    }
+
+    private func changeSelectedEntry(_ change: (ClipboardEntry) -> Void) {
+        let row = tableView.selectedRow
+        guard visibleEntries.indices.contains(row) else { return }
+        let entry = visibleEntries[row]
+        change(entry)
+        refreshEntries()
+        resizeAndPosition()
+        let newRow = visibleEntries.firstIndex { $0.id == entry.id } ?? min(row, visibleEntries.count - 1)
+        selectRow(newRow)
     }
 
     private func applyQuery() {
@@ -308,10 +381,11 @@ final class ClipboardPicker: NSObject, NSTableViewDataSource, NSTableViewDelegat
             let label = NSTextField(labelWithString: preview(entry.text ?? ""))
             label.lineBreakMode = .byTruncatingTail
             label.font = .systemFont(ofSize: CGFloat(appearance.fontSize))
+            label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
             content = label
         case .image:
             let imageView = NSImageView()
-            imageView.image = store.thumbnail(for: entry)
+            imageView.image = store.thumbnail(for: entry, maximumPixelSize: thumbnailPixelSize)
             imageView.imageScaling = .scaleProportionallyUpOrDown
             imageView.imageAlignment = .alignLeft
             content = imageView
@@ -319,12 +393,32 @@ final class ClipboardPicker: NSObject, NSTableViewDataSource, NSTableViewDelegat
         content.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(content)
 
+        let source = NSTextField(labelWithString: entry.sourceApplication ?? "")
+        source.font = .systemFont(ofSize: 11)
+        source.textColor = .tertiaryLabelColor
+        source.lineBreakMode = .byTruncatingTail
+        source.setContentHuggingPriority(.required, for: .horizontal)
+        source.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(source)
+
+        let pin = NSImageView(image: NSImage(systemSymbolName: "pin.fill", accessibilityDescription: String(localized: "Fixado")) ?? NSImage())
+        pin.contentTintColor = .controlAccentColor
+        pin.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 10, weight: .regular)
+        pin.isHidden = !entry.isPinned
+        pin.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(pin)
+
         NSLayoutConstraint.activate([
             shortcut.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 4),
             shortcut.widthAnchor.constraint(equalToConstant: appearance.showsShortcutNumbers ? 16 : 0),
             shortcut.centerYAnchor.constraint(equalTo: container.centerYAnchor),
             content.leadingAnchor.constraint(equalTo: shortcut.trailingAnchor, constant: 8),
-            content.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -8)
+            content.trailingAnchor.constraint(equalTo: source.leadingAnchor, constant: -8),
+            source.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: entry.isPinned ? -26 : -8),
+            source.centerYAnchor.constraint(equalTo: container.centerYAnchor),
+            source.widthAnchor.constraint(lessThanOrEqualToConstant: Self.maximumSourceWidth),
+            pin.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -8),
+            pin.centerYAnchor.constraint(equalTo: container.centerYAnchor)
         ])
         if entry.kind == .image {
             NSLayoutConstraint.activate([
@@ -337,8 +431,13 @@ final class ClipboardPicker: NSObject, NSTableViewDataSource, NSTableViewDelegat
         return container
     }
 
+    private var thumbnailPixelSize: Int {
+        Int(imageRowHeight * Self.thumbnailAspectRatio * Self.thumbnailPixelsPerPoint)
+    }
+
     private func preview(_ text: String) -> String {
         let singleLine = text
+            .prefix(Self.previewSourceLength)
             .components(separatedBy: .newlines)
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
