@@ -1,252 +1,442 @@
 {
   "Package.swift": {
-    "mtime": 1792678571.062115,
-    "ast_hash": "00c266bfe66b9a3f41a6d78a77eb2974",
-    "semantic_hash": "00c266bfe66b9a3f41a6d78a77eb2974"
+    "mtime": 1798508889.376508,
+    "ast_hash": "34d8649f90959bf11a340b918c9cbf1d",
+    "semantic_hash": "34d8649f90959bf11a340b918c9cbf1d"
   },
   "Sources/Toolbelt/AppController.swift": {
-    "mtime": 1792701494.3424246,
-    "ast_hash": "ad35c83102c9f65cca321d893d30464a",
-    "semantic_hash": "ad35c83102c9f65cca321d893d30464a"
+    "mtime": 1798511780.5200105,
+    "ast_hash": "adbf527613d0025be3be934a20dd50c8",
+    "semantic_hash": "adbf527613d0025be3be934a20dd50c8"
   },
   "Sources/Toolbelt/AppSettings.swift": {
-    "mtime": 1792701324.3856654,
-    "ast_hash": "89e29e03ed3d1f8b4e2db6d2a81df8f2",
-    "semantic_hash": "89e29e03ed3d1f8b4e2db6d2a81df8f2"
+    "mtime": 1798511780.5201411,
+    "ast_hash": "e074332fbc95eb82cf0b554071c1b4b3",
+    "semantic_hash": "e074332fbc95eb82cf0b554071c1b4b3"
   },
   "Sources/Toolbelt/AppSwitcherModule.swift": {
-    "mtime": 1792693534.7973952,
-    "ast_hash": "bbe2a2881d3e56ef3d1210367b4cbc9e",
-    "semantic_hash": "bbe2a2881d3e56ef3d1210367b4cbc9e"
+    "mtime": 1798511780.5211809,
+    "ast_hash": "30288afdfebb30693913585043261539",
+    "semantic_hash": "30288afdfebb30693913585043261539"
   },
   "Sources/Toolbelt/ClaudeAccountsModule.swift": {
-    "mtime": 1792701309.6153228,
-    "ast_hash": "d1e33b6d74f224eeb80f834ce0170f0a",
-    "semantic_hash": "d1e33b6d74f224eeb80f834ce0170f0a"
+    "mtime": 1798511780.5219,
+    "ast_hash": "6a73d59a43684558cf72726f3c2673d2",
+    "semantic_hash": "6a73d59a43684558cf72726f3c2673d2"
   },
   "Sources/Toolbelt/ClipboardArchive.swift": {
-    "mtime": 1792682848.0466905,
-    "ast_hash": "ce614126825d0e7ca25db4449f015689",
-    "semantic_hash": "ce614126825d0e7ca25db4449f015689"
+    "mtime": 1798511780.5221064,
+    "ast_hash": "4e2aa423fb311e6c7aa5b82e8d87e9c1",
+    "semantic_hash": "4e2aa423fb311e6c7aa5b82e8d87e9c1"
   },
   "Sources/Toolbelt/ClipboardModule.swift": {
-    "mtime": 1792682859.7962513,
-    "ast_hash": "b1ec43de969408061f3afe180383ff46",
-    "semantic_hash": "b1ec43de969408061f3afe180383ff46"
+    "mtime": 1798511780.522243,
+    "ast_hash": "6a5eaf05b86d3e885fc4c716db3dd222",
+    "semantic_hash": "6a5eaf05b86d3e885fc4c716db3dd222"
   },
   "Sources/Toolbelt/ClipboardPicker.swift": {
-    "mtime": 1792683047.37476,
-    "ast_hash": "7a9a6525f9a492187d43a090e60160fa",
-    "semantic_hash": "7a9a6525f9a492187d43a090e60160fa"
+    "mtime": 1798511780.5223777,
+    "ast_hash": "e9cf8d8606d20c907be63ac4d1e98055",
+    "semantic_hash": "e9cf8d8606d20c907be63ac4d1e98055"
   },
   "Sources/Toolbelt/ClipboardStore.swift": {
-    "mtime": 1792681753.4242768,
-    "ast_hash": "41f11b3fb7ba8a64b1445bb636db1266",
-    "semantic_hash": "41f11b3fb7ba8a64b1445bb636db1266"
+    "mtime": 1798511780.5225194,
+    "ast_hash": "4736cac5932c990823f6bdf2c0f13b93",
+    "semantic_hash": "4736cac5932c990823f6bdf2c0f13b93"
   },
   "Sources/Toolbelt/FileWatcher.swift": {
-    "mtime": 1792688938.5044038,
+    "mtime": 1798508889.382077,
     "ast_hash": "0de5208851a96a97b6d3e654c34b1a4c",
     "semantic_hash": "0de5208851a96a97b6d3e654c34b1a4c"
   },
   "Sources/Toolbelt/HotKeyCenter.swift": {
-    "mtime": 1792700728.761357,
-    "ast_hash": "dcb81a48fa4193831528db5356b7b4d8",
-    "semantic_hash": "dcb81a48fa4193831528db5356b7b4d8"
+    "mtime": 1798508889.382216,
+    "ast_hash": "309eab801d35ff083eea93dd7bd246d1",
+    "semantic_hash": "309eab801d35ff083eea93dd7bd246d1"
   },
   "Sources/Toolbelt/MenuBarExtras.swift": {
-    "mtime": 1792684200.863514,
-    "ast_hash": "ce5d06e09dd21c015ef31bd21f26d358",
-    "semantic_hash": "ce5d06e09dd21c015ef31bd21f26d358"
+    "mtime": 1798511780.5231254,
+    "ast_hash": "66e6d67eda057b33bd242a3d94f31e89",
+    "semantic_hash": "66e6d67eda057b33bd242a3d94f31e89"
   },
   "Sources/Toolbelt/MenuBarOverflowModule.swift": {
-    "mtime": 1792684344.9626625,
-    "ast_hash": "a1896cafbb0630debc3fb9013abf89c7",
-    "semantic_hash": "a1896cafbb0630debc3fb9013abf89c7"
+    "mtime": 1798511780.523262,
+    "ast_hash": "1161c5f993e290b26892e992224febfa",
+    "semantic_hash": "1161c5f993e290b26892e992224febfa"
   },
   "Sources/Toolbelt/PanelSections.swift": {
-    "mtime": 1792701469.1980028,
-    "ast_hash": "f2ce0439cc0256ed093dc2a66fbf499c",
-    "semantic_hash": "f2ce0439cc0256ed093dc2a66fbf499c"
+    "mtime": 1798511780.5240002,
+    "ast_hash": "998497dc672fe7b7a0e5305d1480a353",
+    "semantic_hash": "998497dc672fe7b7a0e5305d1480a353"
   },
   "Sources/Toolbelt/ScreenshotWatcher.swift": {
-    "mtime": 1792679769.77488,
+    "mtime": 1798508889.3839376,
     "ast_hash": "cc3e0d14b11ded23eabeec3df3f2bd75",
     "semantic_hash": "cc3e0d14b11ded23eabeec3df3f2bd75"
   },
   "Sources/Toolbelt/SettingsView.swift": {
-    "mtime": 1792701494.3433986,
-    "ast_hash": "a60b8d9f36582ddb41a2312ba709e50f",
-    "semantic_hash": "a60b8d9f36582ddb41a2312ba709e50f"
+    "mtime": 1798511780.5241728,
+    "ast_hash": "84e7dfb26ecf20350284b1f5c0bce444",
+    "semantic_hash": "84e7dfb26ecf20350284b1f5c0bce444"
   },
   "Sources/Toolbelt/SettingsWindowController.swift": {
-    "mtime": 1792701494.3428614,
-    "ast_hash": "28d352dad0e958e4abb9c5cb7012ab32",
-    "semantic_hash": "28d352dad0e958e4abb9c5cb7012ab32"
+    "mtime": 1798511780.5243068,
+    "ast_hash": "ecc71d464cf1dc12235d0ef3c235ec20",
+    "semantic_hash": "ecc71d464cf1dc12235d0ef3c235ec20"
   },
   "Sources/Toolbelt/ShortcutRecorder.swift": {
-    "mtime": 1792681866.370577,
-    "ast_hash": "b9e31871a7d73a11eb4b453f405e24cb",
-    "semantic_hash": "b9e31871a7d73a11eb4b453f405e24cb"
+    "mtime": 1798508889.384564,
+    "ast_hash": "b0d9e2dbdff9735e2e050f5060bb71c4",
+    "semantic_hash": "b0d9e2dbdff9735e2e050f5060bb71c4"
   },
   "Sources/Toolbelt/SystemMetrics.swift": {
-    "mtime": 1792691124.7318413,
-    "ast_hash": "8968ac6cd458cfce2261e7123c0fc5f3",
-    "semantic_hash": "8968ac6cd458cfce2261e7123c0fc5f3"
+    "mtime": 1798511780.524532,
+    "ast_hash": "e23019d703e29fbaa0ee7aa90afe87a6",
+    "semantic_hash": "e23019d703e29fbaa0ee7aa90afe87a6"
   },
   "Sources/Toolbelt/SystemMonitorModule.swift": {
-    "mtime": 1792691585.5913062,
-    "ast_hash": "4791fc69fab75b78510352c14d075e76",
-    "semantic_hash": "4791fc69fab75b78510352c14d075e76"
-  },
-  "Sources/Toolbelt/SystemReportWindow.swift": {
-    "mtime": 1792701309.615621,
-    "ast_hash": "0f03ae11e4990e3993f2ec144adf52e3",
-    "semantic_hash": "0f03ae11e4990e3993f2ec144adf52e3"
+    "mtime": 1798511780.5246809,
+    "ast_hash": "0e16026615e2bf1c36666417d72c40d6",
+    "semantic_hash": "0e16026615e2bf1c36666417d72c40d6"
   },
   "Sources/Toolbelt/ToolbeltIcon.swift": {
-    "mtime": 1792685152.2101865,
+    "mtime": 1798508889.385058,
     "ast_hash": "022fe17bb457d8999d2a08795dd01fb3",
     "semantic_hash": "022fe17bb457d8999d2a08795dd01fb3"
   },
   "Sources/Toolbelt/ToolbeltModule.swift": {
-    "mtime": 1792701309.614982,
-    "ast_hash": "b2725f050871811064c3bd650dfd48a2",
-    "semantic_hash": "b2725f050871811064c3bd650dfd48a2"
+    "mtime": 1798511780.525293,
+    "ast_hash": "8ee47a007e01fcb31028d187376d030d",
+    "semantic_hash": "8ee47a007e01fcb31028d187376d030d"
   },
   "Sources/Toolbelt/ToolbeltPanel.swift": {
-    "mtime": 1792691574.7732694,
-    "ast_hash": "bd5a9208223b846d2c8267ad99b908de",
-    "semantic_hash": "bd5a9208223b846d2c8267ad99b908de"
+    "mtime": 1798511780.5254488,
+    "ast_hash": "0e8fad75ff6d3deef82715850434f5c3",
+    "semantic_hash": "0e8fad75ff6d3deef82715850434f5c3"
   },
   "Sources/Toolbelt/WindowCatalog.swift": {
-    "mtime": 1792693473.1881495,
-    "ast_hash": "19c84ca00c1ede8387a32fa8d086f2e5",
-    "semantic_hash": "19c84ca00c1ede8387a32fa8d086f2e5"
+    "mtime": 1798511780.525685,
+    "ast_hash": "311f279972f2f7ff852701151e5a8fe7",
+    "semantic_hash": "311f279972f2f7ff852701151e5a8fe7"
   },
   "Sources/Toolbelt/WindowLayoutModule.swift": {
-    "mtime": 1792681740.117326,
-    "ast_hash": "675693547ab67de205cf27ef19e597a4",
-    "semantic_hash": "675693547ab67de205cf27ef19e597a4"
+    "mtime": 1798511780.5259578,
+    "ast_hash": "51e635d173ab45c6ad30ae4cf89b59da",
+    "semantic_hash": "51e635d173ab45c6ad30ae4cf89b59da"
   },
   "Sources/Toolbelt/WindowThumbnails.swift": {
-    "mtime": 1792693473.187783,
+    "mtime": 1798508889.3857617,
     "ast_hash": "48007522555080dc38f47a6f618336f8",
     "semantic_hash": "48007522555080dc38f47a6f618336f8"
   },
   "Sources/Toolbelt/main.swift": {
-    "mtime": 1792701429.4322026,
-    "ast_hash": "86ef7a062f0113e68f17f47c3f2a1498",
-    "semantic_hash": "86ef7a062f0113e68f17f47c3f2a1498"
+    "mtime": 1798508889.385843,
+    "ast_hash": "6fe8f778c473de113e3a6f18cb91903b",
+    "semantic_hash": "6fe8f778c473de113e3a6f18cb91903b"
   },
   "bin/cca": {
-    "mtime": 1792685635.2736812,
-    "ast_hash": "454984c3b30a26c6bc2bdbeb17139e90",
-    "semantic_hash": "454984c3b30a26c6bc2bdbeb17139e90"
+    "mtime": 1798511780.5268848,
+    "ast_hash": "1f6569bf64a1e348048266521b207284",
+    "semantic_hash": "1f6569bf64a1e348048266521b207284"
   },
   "bin/macscan": {
-    "mtime": 1792691088.6716201,
-    "ast_hash": "7b1025b791dc55c3114e56f83f609535",
-    "semantic_hash": "7b1025b791dc55c3114e56f83f609535"
+    "mtime": 1798511780.5270603,
+    "ast_hash": "91a4ee3bda7ed03bb2b90104fea86e4b",
+    "semantic_hash": "91a4ee3bda7ed03bb2b90104fea86e4b"
   },
   "scripts/create-signing-identity.sh": {
-    "mtime": 1792678715.5476656,
+    "mtime": 1798508889.3917618,
     "ast_hash": "63b752e297cd04c073d5d7195b3d5f5b",
     "semantic_hash": "63b752e297cd04c073d5d7195b3d5f5b"
   },
   "scripts/install.sh": {
-    "mtime": 1792701596.663719,
-    "ast_hash": "3f0a74b4790c1733e4f684907a833ed9",
-    "semantic_hash": "3f0a74b4790c1733e4f684907a833ed9"
+    "mtime": 1798511780.5282855,
+    "ast_hash": "b47404888fb2c4c84c63b392b5eed3d5",
+    "semantic_hash": "b47404888fb2c4c84c63b392b5eed3d5"
   },
   "CLAUDE.md": {
-    "mtime": 1792702280.7642534,
-    "ast_hash": "1aca1ff5548dfb788e03c0aa4622839d",
-    "semantic_hash": "1aca1ff5548dfb788e03c0aa4622839d"
+    "mtime": 1798511780.5191698,
+    "ast_hash": "22cd0b093cb583c22508251ee85e059d",
+    "semantic_hash": "22cd0b093cb583c22508251ee85e059d"
   },
   "README.md": {
-    "mtime": 1792702115.0565543,
-    "ast_hash": "d0d05e0cebe2b79f137bb81c4d3f016d",
-    "semantic_hash": "d0d05e0cebe2b79f137bb81c4d3f016d"
+    "mtime": 1798511780.5194807,
+    "ast_hash": "9fa606fef42eeace8da770c5c514602c",
+    "semantic_hash": "9fa606fef42eeace8da770c5c514602c"
   },
   "docs/progress.md": {
-    "mtime": 1792702280.7645016,
-    "ast_hash": "e0a53049bec6f3cd7d5fb858f6dd8363",
-    "semantic_hash": "e0a53049bec6f3cd7d5fb858f6dd8363"
+    "mtime": 1798511780.527566,
+    "ast_hash": "1e24a0ec2da0b0b96027137b1ff552e5",
+    "semantic_hash": "1e24a0ec2da0b0b96027137b1ff552e5"
   },
   "Sources/Toolbelt/AppUpdater.swift": {
-    "mtime": 1792701959.8590686,
-    "ast_hash": "88516d0b9ed759c6de62d5171c4c47c9",
-    "semantic_hash": "88516d0b9ed759c6de62d5171c4c47c9"
+    "mtime": 1798511780.521426,
+    "ast_hash": "133450bd2342c5702c318c2c45e27c61",
+    "semantic_hash": "133450bd2342c5702c318c2c45e27c61"
   },
   "Sources/Toolbelt/NativeWindowSwitching.swift": {
-    "mtime": 1792700723.6993527,
-    "ast_hash": "3f9ae2e18d7c0bacfd8ff2680afaf0ed",
-    "semantic_hash": "3f9ae2e18d7c0bacfd8ff2680afaf0ed"
+    "mtime": 1798508889.3834217,
+    "ast_hash": "0efb939006e5c213cdbac2f9cc5069d9",
+    "semantic_hash": "0efb939006e5c213cdbac2f9cc5069d9"
   },
   "infra/deploy.sh": {
-    "mtime": 1792701775.5337756,
-    "ast_hash": "e380113522b8026e37776d3fb7d446aa",
-    "semantic_hash": "e380113522b8026e37776d3fb7d446aa"
+    "mtime": 1798508889.389874,
+    "ast_hash": "09e7099d13807822117dbdfdf3b11b1a",
+    "semantic_hash": "09e7099d13807822117dbdfdf3b11b1a"
   },
   "scripts/assemble-app.sh": {
-    "mtime": 1792701586.6043124,
-    "ast_hash": "71be13c2bf73c654f0425242e06fff64",
-    "semantic_hash": "71be13c2bf73c654f0425242e06fff64"
+    "mtime": 1798511780.527952,
+    "ast_hash": "a45b050c751b89b70a3610f8ae688ad2",
+    "semantic_hash": "a45b050c751b89b70a3610f8ae688ad2"
   },
   "scripts/make-icon.swift": {
-    "mtime": 1792701562.863807,
+    "mtime": 1798508889.3920677,
     "ast_hash": "37e664251d01581733f9bd3709c9b56f",
     "semantic_hash": "37e664251d01581733f9bd3709c9b56f"
   },
   "scripts/publish-release.sh": {
-    "mtime": 1792701926.3503509,
-    "ast_hash": "bb2df9c3d1154829ad204f952bf22f46",
-    "semantic_hash": "bb2df9c3d1154829ad204f952bf22f46"
+    "mtime": 1798508889.3921502,
+    "ast_hash": "e953f0efccd84e14d4bd18b8c138922e",
+    "semantic_hash": "e953f0efccd84e14d4bd18b8c138922e"
   },
   "scripts/release.sh": {
-    "mtime": 1792701657.0420449,
-    "ast_hash": "f581fb8453ca348aa3e47213348157a6",
-    "semantic_hash": "f581fb8453ca348aa3e47213348157a6"
+    "mtime": 1798508889.3922772,
+    "ast_hash": "d5c53d82e3713f748daff43c647ab11e",
+    "semantic_hash": "d5c53d82e3713f748daff43c647ab11e"
   },
   "site/assets/site.js": {
-    "mtime": 1792701793.2947876,
-    "ast_hash": "9db41450ee017ecc71d77b87aafbde12",
-    "semantic_hash": "9db41450ee017ecc71d77b87aafbde12"
+    "mtime": 1798508889.4013517,
+    "ast_hash": "59aa6be552cdec11de5ba10408cc7db7",
+    "semantic_hash": "59aa6be552cdec11de5ba10408cc7db7"
   },
   ".github/workflows/deploy-site.yml": {
-    "mtime": 1792701803.4338427,
-    "ast_hash": "6cb44f823ac38dbbabdf040e5a215898",
-    "semantic_hash": "6cb44f823ac38dbbabdf040e5a215898"
+    "mtime": 1798511780.5188181,
+    "ast_hash": "916348717113dc706809f95fa8e52bde",
+    "semantic_hash": "916348717113dc706809f95fa8e52bde"
   },
   "CHANGELOG.md": {
-    "mtime": 1792701921.2762747,
-    "ast_hash": "c0b9d67bdf9201cc16fe12270c7121f6",
-    "semantic_hash": "c0b9d67bdf9201cc16fe12270c7121f6"
+    "mtime": 1798511780.5189383,
+    "ast_hash": "a55bfcd0edc3ca6848cfa6f83a3188ed",
+    "semantic_hash": "a55bfcd0edc3ca6848cfa6f83a3188ed"
   },
   "docs/architecture.md": {
-    "mtime": 1792702062.750612,
-    "ast_hash": "f51926ed885a9ee332d064e50e203a27",
-    "semantic_hash": "f51926ed885a9ee332d064e50e203a27"
+    "mtime": 1798511780.5272954,
+    "ast_hash": "2b2464851cadc4b9b7a71ea6b91b7501",
+    "semantic_hash": "2b2464851cadc4b9b7a71ea6b91b7501"
   },
   "docs/releasing.md": {
-    "mtime": 1792701956.0294359,
-    "ast_hash": "2a26aff63ac8f85f28ee81da6d41ba64",
-    "semantic_hash": "2a26aff63ac8f85f28ee81da6d41ba64"
+    "mtime": 1798508889.3875833,
+    "ast_hash": "e4198dd0d307899f7c89560f630bbbc8",
+    "semantic_hash": "e4198dd0d307899f7c89560f630bbbc8"
   },
   "infra/toolbelt.yaml": {
-    "mtime": 1792701803.4287946,
-    "ast_hash": "d50b299cdef5671afde425eb0f9b1dd5",
-    "semantic_hash": "d50b299cdef5671afde425eb0f9b1dd5"
+    "mtime": 1798508889.3915224,
+    "ast_hash": "2d77b1f1798941c31d2fc4a80a50e2eb",
+    "semantic_hash": "2d77b1f1798941c31d2fc4a80a50e2eb"
   },
   "site/assets/fonts/OFL.txt": {
-    "mtime": 1792702200.1133184,
+    "mtime": 1798508889.3927984,
     "ast_hash": "f77a6739188f623654c0a7ad6c11f82b",
     "semantic_hash": "f77a6739188f623654c0a7ad6c11f82b"
   },
   "site/index.html": {
-    "mtime": 1792702251.5818367,
-    "ast_hash": "dd68d36da18efdb74e9b8d911ba35476",
-    "semantic_hash": "dd68d36da18efdb74e9b8d911ba35476"
+    "mtime": 1798511780.5426435,
+    "ast_hash": "008e1e0fca5443f4220bf2c7b07107cf",
+    "semantic_hash": "008e1e0fca5443f4220bf2c7b07107cf"
+  },
+  "Sources/Toolbelt/AlertThrottle.swift": {
+    "mtime": 1798511780.5198665,
+    "ast_hash": "5ace5c8a37b067184824ce76accaad8a",
+    "semantic_hash": "5ace5c8a37b067184824ce76accaad8a"
+  },
+  "Sources/Toolbelt/AppUsage.swift": {
+    "mtime": 1798511780.521649,
+    "ast_hash": "942f8204a8cbcae28bb84d58b3a31f78",
+    "semantic_hash": "942f8204a8cbcae28bb84d58b3a31f78"
+  },
+  "Sources/Toolbelt/ClaudeAccountFiles.swift": {
+    "mtime": 1798511780.5217614,
+    "ast_hash": "08341f49439915f6deea085bebee4bd6",
+    "semantic_hash": "08341f49439915f6deea085bebee4bd6"
+  },
+  "Sources/Toolbelt/CrashReporter.swift": {
+    "mtime": 1798511780.5226648,
+    "ast_hash": "4465fd8e4fbde656cafbc185b13af081",
+    "semantic_hash": "4465fd8e4fbde656cafbc185b13af081"
+  },
+  "Sources/Toolbelt/Diagnostics.swift": {
+    "mtime": 1798508889.3818574,
+    "ast_hash": "b61083c5b6833793b092ee73e6344f84",
+    "semantic_hash": "b61083c5b6833793b092ee73e6344f84"
+  },
+  "Sources/Toolbelt/FeedbackWindow.swift": {
+    "mtime": 1798508889.381994,
+    "ast_hash": "d1cad621e20445b734ba7684caa4ab79",
+    "semantic_hash": "d1cad621e20445b734ba7684caa4ab79"
+  },
+  "Sources/Toolbelt/LandingScreenshots.swift": {
+    "mtime": 1798511780.5228195,
+    "ast_hash": "5ea4e4d59c359d36e18c5136cd45d8ec",
+    "semantic_hash": "5ea4e4d59c359d36e18c5136cd45d8ec"
+  },
+  "Sources/Toolbelt/MemoryRelief.swift": {
+    "mtime": 1798511780.5229788,
+    "ast_hash": "409a964355944913d5c50d1e0858d388",
+    "semantic_hash": "409a964355944913d5c50d1e0858d388"
+  },
+  "Sources/Toolbelt/MenuBarLayout.swift": {
+    "mtime": 1798508889.3827019,
+    "ast_hash": "c35f15f1097c6435c3d8bfff30632010",
+    "semantic_hash": "c35f15f1097c6435c3d8bfff30632010"
+  },
+  "Sources/Toolbelt/MenuBarLayoutEditor.swift": {
+    "mtime": 1798508889.3828976,
+    "ast_hash": "d96beb09f206645ffe57e06c23faad39",
+    "semantic_hash": "d96beb09f206645ffe57e06c23faad39"
+  },
+  "Sources/Toolbelt/MetricCharts.swift": {
+    "mtime": 1798511780.5233707,
+    "ast_hash": "54d9e41214a4961f9ea99d75edf7e9c7",
+    "semantic_hash": "54d9e41214a4961f9ea99d75edf7e9c7"
+  },
+  "Sources/Toolbelt/MetricsHistory.swift": {
+    "mtime": 1798511780.5234509,
+    "ast_hash": "82aa29b16d670b3c8acd0968a98ae31c",
+    "semantic_hash": "82aa29b16d670b3c8acd0968a98ae31c"
+  },
+  "Sources/Toolbelt/MonitorModel.swift": {
+    "mtime": 1798511780.523622,
+    "ast_hash": "60d4b53984e96eaf1cdf3ad0edc1479e",
+    "semantic_hash": "60d4b53984e96eaf1cdf3ad0edc1479e"
+  },
+  "Sources/Toolbelt/MonitorWindow.swift": {
+    "mtime": 1798511780.5237179,
+    "ast_hash": "fa4c5d369156d24937d4ecea7a4d9a62",
+    "semantic_hash": "fa4c5d369156d24937d4ecea7a4d9a62"
+  },
+  "Sources/Toolbelt/NotificationRouter.swift": {
+    "mtime": 1798511780.5238554,
+    "ast_hash": "eea5a396963544dddb511cf0a55aecd1",
+    "semantic_hash": "eea5a396963544dddb511cf0a55aecd1"
+  },
+  "Sources/Toolbelt/RadarClient.swift": {
+    "mtime": 1798508889.3837993,
+    "ast_hash": "977a683caa5940e6058f60bbbe8cb4ae",
+    "semantic_hash": "977a683caa5940e6058f60bbbe8cb4ae"
+  },
+  "Sources/Toolbelt/SwitcherGrid.swift": {
+    "mtime": 1798511780.5243955,
+    "ast_hash": "a3e856a74d13fdca5107bd6a5416bf9a",
+    "semantic_hash": "a3e856a74d13fdca5107bd6a5416bf9a"
+  },
+  "Sources/Toolbelt/SystemReportView.swift": {
+    "mtime": 1798511780.5248048,
+    "ast_hash": "d60cce03ca5b97a0abb60d859a1b5a41",
+    "semantic_hash": "d60cce03ca5b97a0abb60d859a1b5a41"
+  },
+  "Sources/Toolbelt/WelcomeWindow.swift": {
+    "mtime": 1798511780.5255396,
+    "ast_hash": "804236906a51251929c8f95154a1ba14",
+    "semantic_hash": "804236906a51251929c8f95154a1ba14"
+  },
+  "Sources/Toolbelt/WindowFrameMemory.swift": {
+    "mtime": 1798511780.525792,
+    "ast_hash": "53d7a7b17a13f4e90161252ceffba0ff",
+    "semantic_hash": "53d7a7b17a13f4e90161252ceffba0ff"
+  },
+  "Sources/Toolbelt/WindowSpaces.swift": {
+    "mtime": 1798511780.5260658,
+    "ast_hash": "565f80af692a63d039e2a06a1e24b61c",
+    "semantic_hash": "565f80af692a63d039e2a06a1e24b61c"
+  },
+  "Tests/ToolbeltTests/ClaudeAccountFilesTests.swift": {
+    "mtime": 1798511780.5262725,
+    "ast_hash": "934c91a704d7cbe885704b8a582e95ab",
+    "semantic_hash": "934c91a704d7cbe885704b8a582e95ab"
+  },
+  "Tests/ToolbeltTests/ClipboardStoreTests.swift": {
+    "mtime": 1798511780.5264595,
+    "ast_hash": "6dcc64565b596e50258f369c2b099d34",
+    "semantic_hash": "6dcc64565b596e50258f369c2b099d34"
+  },
+  "Tests/ToolbeltTests/CrashReportParsingTests.swift": {
+    "mtime": 1798508889.3860722,
+    "ast_hash": "2817533f633bd219847e931a0b87c23c",
+    "semantic_hash": "2817533f633bd219847e931a0b87c23c"
+  },
+  "Tests/ToolbeltTests/SupportingLogicTests.swift": {
+    "mtime": 1798508889.386167,
+    "ast_hash": "ff898d5fad621f21e8bae5d44135a874",
+    "semantic_hash": "ff898d5fad621f21e8bae5d44135a874"
+  },
+  "Tests/ToolbeltTests/SystemMonitorTests.swift": {
+    "mtime": 1798511780.526555,
+    "ast_hash": "29161f3cce0f11bf863021ff1d2122a4",
+    "semantic_hash": "29161f3cce0f11bf863021ff1d2122a4"
+  },
+  "Tests/ToolbeltTests/WindowAndAlertTests.swift": {
+    "mtime": 1798511780.5266442,
+    "ast_hash": "d01daf6a573e59e1ab288b17b3850acf",
+    "semantic_hash": "d01daf6a573e59e1ab288b17b3850acf"
+  },
+  "infra/running-release.sh": {
+    "mtime": 1798508889.3913262,
+    "ast_hash": "4cf1fb15cbc62cd2c6d1abe5598ab611",
+    "semantic_hash": "4cf1fb15cbc62cd2c6d1abe5598ab611"
+  },
+  "infra/smoke.sh": {
+    "mtime": 1798511780.5278103,
+    "ast_hash": "0f0b9f01fc434d3fec1e93d2fb5726af",
+    "semantic_hash": "0f0b9f01fc434d3fec1e93d2fb5726af"
+  },
+  "scripts/check-localization.py": {
+    "mtime": 1798511780.528057,
+    "ast_hash": "98cb8030edb0c16ee65552b62f6853a7",
+    "semantic_hash": "98cb8030edb0c16ee65552b62f6853a7"
+  },
+  "scripts/check-site.py": {
+    "mtime": 1798511780.5281618,
+    "ast_hash": "24e1b74b6f12754a6a604768f9ec471b",
+    "semantic_hash": "24e1b74b6f12754a6a604768f9ec471b"
+  },
+  "scripts/landing-screenshots.sh": {
+    "mtime": 1798511780.5284278,
+    "ast_hash": "ef9f9ce764caeaeb7f31c3dca7191268",
+    "semantic_hash": "ef9f9ce764caeaeb7f31c3dca7191268"
+  },
+  ".github/workflows/compatibility.yml": {
+    "mtime": 1798511780.5186934,
+    "ast_hash": "560e573badf21aba5709b57e5634569c",
+    "semantic_hash": "560e573badf21aba5709b57e5634569c"
+  },
+  ".github/workflows/redeploy-site.yml": {
+    "mtime": 1798508889.3755882,
+    "ast_hash": "480babba3a72c3df7d8849b19f727c13",
+    "semantic_hash": "480babba3a72c3df7d8849b19f727c13"
+  },
+  "README.en.md": {
+    "mtime": 1798511780.5193276,
+    "ast_hash": "6a0f0c0e26da4b3eabeb4e530dd4c753",
+    "semantic_hash": "6a0f0c0e26da4b3eabeb4e530dd4c753"
+  },
+  "docs/landing.md": {
+    "mtime": 1798511780.5274217,
+    "ast_hash": "42261c27a515b07fd035d7d80b9f4a92",
+    "semantic_hash": "42261c27a515b07fd035d7d80b9f4a92"
+  },
+  "site/404.html": {
+    "mtime": 1798511780.5285296,
+    "ast_hash": "ac953beafd81246dd2fc6e2635424164",
+    "semantic_hash": "ac953beafd81246dd2fc6e2635424164"
+  },
+  "site/en/index.html": {
+    "mtime": 1798511780.5423908,
+    "ast_hash": "2b70bec24d164c8bc835d92713ee88fe",
+    "semantic_hash": "2b70bec24d164c8bc835d92713ee88fe"
+  },
+  "site/robots.txt": {
+    "mtime": 1798511780.542719,
+    "ast_hash": "9de32cbb7d8f9e30ea9ff6c8545c9a75",
+    "semantic_hash": "9de32cbb7d8f9e30ea9ff6c8545c9a75"
   }
 }
