@@ -32,6 +32,9 @@ TOP_PROCESS_COUNT = 5
 DISK_ENTRY_COUNT = 15
 LABEL_WIDTH = 14
 HEALTHY_CONDITIONS = {"Good", "Normal"}
+LANGUAGES = ("pt", "en")
+LANGUAGE_VARIABLE = "MACSCAN_LANG"
+LANGUAGE_DOMAINS = ("dev.oconde.toolbelt", "-g")
 CONDITION_LABELS = {
     "Good": "boa",
     "Normal": "normal",
@@ -45,6 +48,151 @@ CONDITION_LABELS = {
 }
 PRESSURE_LABELS = {1: "normal", 2: "alta", 4: "crítica"}
 IGNORED_PROCESSES = {"top", "ps"}
+ENGLISH = {
+    "boa": "good",
+    "normal": "normal",
+    "razoável": "fair",
+    "ruim": "poor",
+    "verificar bateria": "check battery",
+    "manutenção recomendada": "service recommended",
+    "trocar em breve": "replace soon",
+    "trocar agora": "replace now",
+    "levar para manutenção": "service battery",
+    "alta": "high",
+    "crítica": "critical",
+    "desconhecida": "unknown",
+    "{days} dia e {hours} h": "{days} day and {hours} h",
+    "{days} dias e {hours} h": "{days} days and {hours} h",
+    "disco interno": "internal disk",
+    "memória virtual (swap)": "virtual memory (swap)",
+    "/Library/Developer (Xcode, CLT e simuladores)": "/Library/Developer (Xcode, CLT and simulators)",
+    "assets do sistema (simulador do iOS, Siri, idiomas)": "system assets (iOS simulator, Siri, languages)",
+    "atualizações do macOS já baixadas": "macOS updates already downloaded",
+    "bancos internos do sistema (/private/var/db)": "internal system databases (/private/var/db)",
+    "macOS (volumes do sistema, pré-boot e recuperação)": "macOS (system, preboot and recovery volumes)",
+    "temporários do usuário (/var/folders)": "user temporary files (/var/folders)",
+    "Bateria com {percent}% da capacidade original": "Battery at {percent}% of its original capacity",
+    "Bateria: condição {condition}": "Battery condition: {condition}",
+    "Bateria com {cycles} de {limit} ciclos previstos": "Battery at {cycles} of {limit} expected cycles",
+    "Bateria quente: {temperature} °C": "Battery is hot: {temperature} °C",
+    "Disco quase cheio: {free} livres ({percent}%); veja as pastas maiores": "Disk almost full: {free} free ({percent}%); check the largest folders",
+    "Memória sob pressão crítica": "Memory under critical pressure",
+    "Memória sob pressão alta": "Memory under high pressure",
+    "Swap alta: {used} em uso; fechar apps pesados ou reiniciar libera": "High swap: {used} in use; quitting heavy apps or restarting frees it",
+    "CPU sobrecarregada: carga média {load} para {cores} núcleos": "CPU overloaded: load average {load} for {cores} cores",
+    "O macOS registrou limitação térmica da CPU": "macOS recorded CPU thermal throttling",
+    "FileVault desligado: o disco não está criptografado": "FileVault is off: the disk is not encrypted",
+    "Proteção de integridade do sistema (SIP) desligada": "System Integrity Protection (SIP) is off",
+    "Gatekeeper desligado": "Gatekeeper is off",
+    "Firewall do macOS desligado": "The macOS firewall is off",
+    "Sem backup: o Time Machine não tem destino configurado": "No backup: Time Machine has no destination set",
+    "1 atualização disponível": "1 update available",
+    "{count} atualizações disponíveis": "{count} updates available",
+    "Ligado há {days} dias sem reiniciar": "{days} days without a restart",
+    "Tudo certo": "All good",
+    "{count} ponto de atenção": "{count} thing to check",
+    "{count} pontos de atenção": "{count} things to check",
+    "Bateria": "Battery",
+    "este Mac não tem bateria": "this Mac has no battery",
+    "{percent}% da capacidade original": "{percent}% of the original capacity",
+    "sem leitura": "no reading",
+    "Saúde": "Health",
+    "condição {condition}": "condition: {condition}",
+    "carga cheia hoje {current} mAh, de fábrica {original} mAh": "full charge now {current} mAh, when new {original} mAh",
+    "Ciclos": "Cycles",
+    "{cycles} de {limit}": "{cycles} of {limit}",
+    "previstos ({percent}%)": "expected ({percent}%)",
+    "carregando": "charging",
+    ", cheia em {time}": ", full in {time}",
+    "carregada": "charged",
+    "na tomada": "plugged in",
+    "na bateria": "on battery",
+    ", resta {time}": ", {time} left",
+    "Carga": "Charge",
+    "Temperatura": "Temperature",
+    "Armazenamento": "Storage",
+    "Disco": "Disk",
+    "Usado": "Used",
+    "{used} de {total} ({percent}%)": "{used} of {total} ({percent}%)",
+    "Livre": "Free",
+    "verificado": "verified",
+    "ligado": "on",
+    "desligado": "off",
+    "Memória": "Memory",
+    "Em uso": "In use",
+    "apps {app} · fixa {wired} · comprimida {compressed}": "apps {app} · wired {wired} · compressed {compressed}",
+    "Cache": "Cache",
+    "{size} de arquivos": "{size} of files",
+    "(liberado quando faltar)": "(given back when needed)",
+    "o macOS considera {percent}% disponível": "macOS considers {percent}% available",
+    "Pressão": "Pressure",
+    "de {total}": "of {total}",
+    "sem uso": "not in use",
+    "{cores} núcleos ({performance} de desempenho, {efficiency} de eficiência)": "{cores} cores ({performance} performance, {efficiency} efficiency)",
+    "{cores} núcleos": "{cores} cores",
+    "Uso agora": "Usage now",
+    "(apps {apps}%, sistema {system}%)": "(apps {apps}%, system {system}%)",
+    "Carga média": "Load average",
+    "(1, 5 e 15 min)": "(1, 5 and 15 min)",
+    "limitação térmica registrada": "thermal throttling recorded",
+    "sem alerta térmico": "no thermal warning",
+    "Processos": "Processes",
+    "somados por app": "added up by app",
+    "Mais memória": "Most memory",
+    "Mais CPU agora": "Most CPU now",
+    "Sistema": "System",
+    "Ligado há": "Uptime",
+    "(desde {date})": "(since {date})",
+    "Atualizações": "Updates",
+    "(verificado em {date})": "(checked {date})",
+    "nenhuma pendente": "none pending",
+    "{count} disponíveis": "{count} available",
+    "Segurança": "Security",
+    "Proteções": "Protections",
+    "Time Machine sem destino configurado": "Time Machine has no destination set",
+    "último Time Machine há {time}": "last Time Machine backup {time} ago",
+    "Time Machine configurado": "Time Machine is set up",
+    "(destino não montado agora)": "(destination not mounted now)",
+    "Rede": "Network",
+    "Conexão": "Connection",
+    "sem rota padrão (offline?)": "no default route (offline?)",
+    "{online} de {total} máquinas online": "{online} of {total} machines online",
+    "desconectado": "disconnected",
+    "Pastas que mais ocupam": "Largest folders",
+    "pastas protegidas sem acesso ficam de fora": "protected folders without access are left out",
+    "Pastas": "Folders",
+    "resto dos seus dados (pastas menores e áreas que só o sistema lê)": "the rest of your data (smaller folders and areas only the system can read)",
+    "Tamanhos pelo du: arquivos clonados no APFS podem aparecer em mais de uma pasta.": "Sizes from du: files cloned on APFS can show up in more than one folder.",
+    "{count} cópias de assinatura do app {application} esquecidas em /var/folders": "{count} leftover signing copies of {application} in /var/folders",
+    "ocupam de verdade uns {size}; com o app fechado, podem ser apagadas:": "they really take about {size}; with the app closed they can be deleted:",
+    "Mostra como está o Mac: bateria, armazenamento, memória, CPU, processos, segurança e rede.": "Shows how the Mac is doing: battery, storage, memory, CPU, processes, security and network.",
+    "lista também as pastas que mais ocupam espaço (leva mais tempo)": "also lists the folders taking up the most space (takes longer)",
+    "saída sem cores": "output without colors",
+    "saída em JSON (usada pelo Toolbelt)": "JSON output (used by Toolbelt)",
+    "idioma da saída (padrão: o do macOS)": "output language (default: the macOS one)",
+}
+
+
+class Language:
+    code = "pt"
+
+    @classmethod
+    def choose(cls, requested=None):
+        code = requested or os.environ.get(LANGUAGE_VARIABLE) or cls.system()
+        cls.code = "pt" if code.lower().startswith("pt") else "en"
+
+    @staticmethod
+    def system():
+        for domain in LANGUAGE_DOMAINS:
+            preferred = re.search(r"[A-Za-z]{2,3}", run_text(["defaults", "read", domain, "AppleLanguages"]))
+            if preferred:
+                return preferred.group(0)
+        return "en"
+
+
+def tr(message, **values):
+    template = message if Language.code == "pt" else ENGLISH[message]
+    return template.format(**values)
 
 
 class Palette:
@@ -118,11 +266,13 @@ def load_json(data):
 
 
 def decimal(value, digits=1):
-    return f"{value:.{digits}f}".replace(".", ",")
+    text = f"{value:.{digits}f}"
+    return text.replace(".", ",") if Language.code == "pt" else text
 
 
 def thousands(value):
-    return f"{int(value):,}".replace(",", ".")
+    text = f"{int(value):,}"
+    return text.replace(",", ".") if Language.code == "pt" else text
 
 
 def storage_size(byte_count):
@@ -144,14 +294,14 @@ def duration(seconds):
     days, minutes = divmod(minutes, 1440)
     hours, minutes = divmod(minutes, 60)
     if days:
-        return f"{days} {'dia' if days == 1 else 'dias'} e {hours} h"
+        return tr("{days} dia e {hours} h" if days == 1 else "{days} dias e {hours} h", days=days, hours=hours)
     if hours:
         return f"{hours} h {minutes:02d} min"
     return f"{minutes} min"
 
 
 def short_date(moment):
-    return moment.strftime("%d/%m %H:%M")
+    return moment.strftime("%d/%m %H:%M" if Language.code == "pt" else "%b %d, %H:%M")
 
 
 def meter(ratio, width=24):
@@ -242,7 +392,7 @@ def collect_storage():
     whole_disk = re.sub(r"s\d+$", "", physical or "")
     device = (load_plist(run(["diskutil", "info", "-plist", whole_disk])) if whole_disk else None) or {}
     return {
-        "name": root.get("VolumeName") or "disco interno",
+        "name": root.get("VolumeName") or tr("disco interno"),
         "container": root.get("APFSContainerReference"),
         "total": total,
         "free": free,
@@ -487,18 +637,22 @@ def collect_disk_usage(storage):
 
 def friendly_path(path):
     labels = {
-        "/System/Volumes/VM": "memória virtual (swap)",
-        "/Library/Developer": "/Library/Developer (Xcode, CLT e simuladores)",
-        SYSTEM_ASSETS: "assets do sistema (simulador do iOS, Siri, idiomas)",
-        "/Library/Updates": "atualizações do macOS já baixadas",
-        "/private/var/db": "bancos internos do sistema (/private/var/db)",
-        SYSTEM_VOLUMES_KEY: "macOS (volumes do sistema, pré-boot e recuperação)",
+        "/System/Volumes/VM": tr("memória virtual (swap)"),
+        "/Library/Developer": tr("/Library/Developer (Xcode, CLT e simuladores)"),
+        SYSTEM_ASSETS: tr("assets do sistema (simulador do iOS, Siri, idiomas)"),
+        "/Library/Updates": tr("atualizações do macOS já baixadas"),
+        "/private/var/db": tr("bancos internos do sistema (/private/var/db)"),
+        SYSTEM_VOLUMES_KEY: tr("macOS (volumes do sistema, pré-boot e recuperação)"),
     }
     if path in labels:
         return labels[path]
     if path.startswith("/private/var/folders") or path.startswith("/var/folders"):
-        return "temporários do usuário (/var/folders)"
+        return tr("temporários do usuário (/var/folders)")
     return "~" + path[len(HOME):] if path.startswith(HOME) else path
+
+
+def condition_label(condition):
+    return tr(CONDITION_LABELS[condition]) if condition in CONDITION_LABELS else condition or "?"
 
 
 def assess(report):
@@ -506,53 +660,53 @@ def assess(report):
     battery = report.get("battery")
     if battery:
         if battery["health_percent"] is not None and battery["health_percent"] < BATTERY_HEALTH_WARNING:
-            findings.append(("warning", f"Bateria com {round(battery['health_percent'])}% da capacidade original"))
+            findings.append(("warning", tr("Bateria com {percent}% da capacidade original", percent=round(battery["health_percent"]))))
         if battery["condition"] and battery["condition"] not in HEALTHY_CONDITIONS:
-            findings.append(("warning", f"Bateria: condição {CONDITION_LABELS.get(battery['condition'], battery['condition'])}"))
+            findings.append(("warning", tr("Bateria: condição {condition}", condition=condition_label(battery["condition"]))))
         if battery["cycles"] and battery["cycles"] >= battery["design_cycles"] * BATTERY_CYCLE_WARNING_RATIO:
-            findings.append(("warning", f"Bateria com {battery['cycles']} de {battery['design_cycles']} ciclos previstos"))
+            findings.append(("warning", tr("Bateria com {cycles} de {limit} ciclos previstos", cycles=battery["cycles"], limit=battery["design_cycles"])))
         if battery["temperature"] and battery["temperature"] >= BATTERY_TEMPERATURE_WARNING:
-            findings.append(("warning", f"Bateria quente: {decimal(battery['temperature'])} °C"))
+            findings.append(("warning", tr("Bateria quente: {temperature} °C", temperature=decimal(battery["temperature"]))))
     storage = report.get("storage")
     if storage and storage["total"]:
         free_ratio = storage["free"] / storage["total"]
         if free_ratio < DISK_WARNING_RATIO:
             level = "critical" if free_ratio < DISK_CRITICAL_RATIO else "warning"
-            findings.append((level, f"Disco quase cheio: {storage_size(storage['free'])} livres ({round(free_ratio * 100)}%); veja macscan --disk"))
+            findings.append((level, tr("Disco quase cheio: {free} livres ({percent}%); veja as pastas maiores", free=storage_size(storage["free"]), percent=round(free_ratio * 100))))
     memory = report.get("memory")
     if memory:
         if memory["pressure_level"] >= 4:
-            findings.append(("critical", "Memória sob pressão crítica"))
+            findings.append(("critical", tr("Memória sob pressão crítica")))
         elif memory["pressure_level"] >= 2:
-            findings.append(("warning", "Memória sob pressão alta"))
+            findings.append(("warning", tr("Memória sob pressão alta")))
         if memory["swap_used"] >= SWAP_WARNING_BYTES:
-            findings.append(("warning", f"Swap alta: {memory_size(memory['swap_used'])} em uso; fechar apps pesados ou reiniciar libera"))
+            findings.append(("warning", tr("Swap alta: {used} em uso; fechar apps pesados ou reiniciar libera", used=memory_size(memory["swap_used"]))))
     activity = report.get("activity")
     hardware = report.get("hardware")
     if activity and hardware and activity["load"] and hardware["cores"] and activity["load"][1] > hardware["cores"]:
-        findings.append(("warning", f"CPU sobrecarregada: carga média {decimal(activity['load'][1], 2)} para {hardware['cores']} núcleos"))
+        findings.append(("warning", tr("CPU sobrecarregada: carga média {load} para {cores} núcleos", load=decimal(activity["load"][1], 2), cores=hardware["cores"])))
     if activity and (activity["thermal_warning"] or (activity["speed_limit"] is not None and activity["speed_limit"] < 100)):
-        findings.append(("warning", "O macOS registrou limitação térmica da CPU"))
+        findings.append(("warning", tr("O macOS registrou limitação térmica da CPU")))
     security = report.get("security")
     if security:
         if not security["filevault"]:
-            findings.append(("critical", "FileVault desligado: o disco não está criptografado"))
+            findings.append(("critical", tr("FileVault desligado: o disco não está criptografado")))
         if not security["sip"]:
-            findings.append(("warning", "Proteção de integridade do sistema (SIP) desligada"))
+            findings.append(("warning", tr("Proteção de integridade do sistema (SIP) desligada")))
         if not security["gatekeeper"]:
-            findings.append(("warning", "Gatekeeper desligado"))
+            findings.append(("warning", tr("Gatekeeper desligado")))
         if security["firewall"] is False:
-            findings.append(("warning", "Firewall do macOS desligado"))
+            findings.append(("warning", tr("Firewall do macOS desligado")))
         if not security["backup_configured"]:
-            findings.append(("warning", "Sem backup: o Time Machine não tem destino configurado"))
+            findings.append(("warning", tr("Sem backup: o Time Machine não tem destino configurado")))
     updates = report.get("updates")
     if updates and updates["names"]:
         count = len(updates["names"])
-        findings.append(("info", f"{count} {'atualização disponível' if count == 1 else 'atualizações disponíveis'}"))
+        findings.append(("info", tr("1 atualização disponível" if count == 1 else "{count} atualizações disponíveis", count=count)))
     if hardware and hardware["booted_at"]:
         uptime_days = (datetime.datetime.now() - hardware["booted_at"]).days
         if uptime_days >= UPTIME_SUGGESTION_DAYS:
-            findings.append(("info", f"Ligado há {uptime_days} dias sem reiniciar"))
+            findings.append(("info", tr("Ligado há {days} dias sem reiniciar", days=uptime_days)))
     order = {"critical": 0, "warning": 1, "info": 2}
     return sorted(findings, key=lambda finding: order[finding[0]])
 
@@ -568,18 +722,29 @@ class Renderer:
     def emit(self, text=""):
         self.lines.append(text)
 
-    def record(self, label, value):
-        self.sections[-1]["rows"].append({"label": label, "value": value})
+    def record(self, label, value, ratio=None, level=None):
+        row = {"label": label, "value": value}
+        if ratio is not None:
+            row["ratio"] = round(max(0, min(ratio, 1)), 4)
+            row["level"] = level or "ok"
+        self.sections[-1]["rows"].append(row)
+
+    def subsection(self, title, subtitle=None):
+        self.sections.append({"title": title, "subtitle": subtitle, "rows": []})
 
     def section(self, title, subtitle=None):
         self.emit()
-        self.sections.append({"title": title, "subtitle": subtitle, "rows": []})
-        heading = self.palette.bold(self.palette.cyan(title))
+        self.subsection(title, subtitle)
+        heading = self.palette.bold(self.palette.cyan(title.upper()))
         self.emit(heading + (f"  {self.palette.dim(subtitle)}" if subtitle else ""))
 
     def row(self, label, value):
         self.record(label, value)
         self.emit(f"  {label.ljust(LABEL_WIDTH)} {value}")
+
+    def gauge(self, label, value, ratio, level):
+        self.record(label, value, ratio, level)
+        self.emit(f"  {label.ljust(LABEL_WIDTH)} {value}  {self.palette.level(meter(ratio), level)}")
 
     def detail(self, value):
         self.record("", value)
@@ -596,122 +761,130 @@ def render_header(output, palette, report):
         parts.append(f"macOS {hardware['os_version']}" + (f" ({hardware['os_build']})" if hardware.get("os_build") else ""))
     output.machine = " · ".join(part for part in parts if part)
     output.emit(palette.bold("macscan") + "  " + output.machine)
-    output.emit(palette.dim(datetime.datetime.now().strftime("%d/%m/%Y %H:%M")))
+    output.emit(palette.dim(datetime.datetime.now().strftime("%d/%m/%Y %H:%M" if Language.code == "pt" else "%b %d, %Y %H:%M")))
 
 
 def render_summary(output, palette, findings):
     output.emit()
     serious = [finding for finding in findings if finding[0] in ("critical", "warning")]
     if not serious:
-        output.emit(palette.green("● Tudo certo"))
+        output.emit(palette.green("● " + tr("Tudo certo")))
     else:
         worst = "critical" if any(finding[0] == "critical" for finding in serious) else "warning"
         count = len(serious)
-        output.emit(palette.level(f"● {count} {'ponto' if count == 1 else 'pontos'} de atenção", worst))
+        output.emit(palette.level("● " + tr("{count} ponto de atenção" if count == 1 else "{count} pontos de atenção", count=count), worst))
     for level, message in findings:
         marker = "○" if level == "info" else "●"
         output.emit(f"  {palette.level(marker, level)} {message}")
 
 
 def render_battery(output, palette, battery):
-    output.section("BATERIA")
+    output.section(tr("Bateria"))
     if not battery:
-        output.row("Bateria", palette.dim("este Mac não tem bateria"))
+        output.row(tr("Bateria"), palette.dim(tr("este Mac não tem bateria")))
         return
     health = battery["health_percent"]
-    condition = CONDITION_LABELS.get(battery["condition"], battery["condition"] or "?")
+    condition = condition_label(battery["condition"])
     health_level = "warning" if (health is not None and health < BATTERY_HEALTH_WARNING) or (battery["condition"] and battery["condition"] not in HEALTHY_CONDITIONS) else "ok"
-    health_text = f"{round(health)}% da capacidade original" if health is not None else "sem leitura"
-    output.row("Saúde", palette.level(health_text, health_level) + f" · condição {condition}")
+    health_text = tr("{percent}% da capacidade original", percent=round(health)) if health is not None else tr("sem leitura")
+    output.row(tr("Saúde"), palette.level(health_text, health_level) + " · " + tr("condição {condition}", condition=condition))
     if battery["full_charge_capacity"] and battery["design_capacity"]:
-        output.detail(palette.dim(f"carga cheia hoje {thousands(battery['full_charge_capacity'])} mAh, de fábrica {thousands(battery['design_capacity'])} mAh"))
+        output.detail(palette.dim(tr("carga cheia hoje {current} mAh, de fábrica {original} mAh", current=thousands(battery["full_charge_capacity"]), original=thousands(battery["design_capacity"]))))
     if battery["cycles"] is not None:
         ratio = battery["cycles"] / battery["design_cycles"]
         cycle_level = "warning" if ratio >= BATTERY_CYCLE_WARNING_RATIO else "ok"
-        output.row("Ciclos", palette.level(f"{battery['cycles']} de {battery['design_cycles']}", cycle_level) + f" previstos ({round(ratio * 100)}%)")
+        output.row(tr("Ciclos"), palette.level(tr("{cycles} de {limit}", cycles=battery["cycles"], limit=battery["design_cycles"]), cycle_level) + " " + tr("previstos ({percent}%)", percent=round(ratio * 100)))
     state = []
     if battery["charge_percent"] is not None:
         state.append(f"{battery['charge_percent']}%")
     if battery["charging"]:
-        state.append("carregando" + (f", cheia em {duration(battery['minutes_to_full'] * 60)}" if battery["minutes_to_full"] else ""))
+        state.append(tr("carregando") + (tr(", cheia em {time}", time=duration(battery["minutes_to_full"] * 60)) if battery["minutes_to_full"] else ""))
     elif battery["fully_charged"]:
-        state.append("carregada")
+        state.append(tr("carregada"))
     if battery["external_power"]:
-        state.append("na tomada" + (f" ({battery['adapter_watts']} W)" if battery["adapter_watts"] else ""))
+        state.append(tr("na tomada") + (f" ({battery['adapter_watts']} W)" if battery["adapter_watts"] else ""))
     else:
-        state.append("na bateria" + (f", resta {duration(battery['minutes_to_empty'] * 60)}" if battery["minutes_to_empty"] else ""))
-    output.row("Carga", " · ".join(state))
+        state.append(tr("na bateria") + (tr(", resta {time}", time=duration(battery["minutes_to_empty"] * 60)) if battery["minutes_to_empty"] else ""))
+    output.row(tr("Carga"), " · ".join(state))
     if battery["temperature"] is not None:
         temperature_level = "warning" if battery["temperature"] >= BATTERY_TEMPERATURE_WARNING else "ok"
-        output.row("Temperatura", palette.level(f"{decimal(battery['temperature'])} °C", temperature_level))
+        output.row(tr("Temperatura"), palette.level(f"{decimal(battery['temperature'])} °C", temperature_level))
 
 
 def render_storage(output, palette, storage, security):
     if not storage or not storage["total"]:
-        output.section("ARMAZENAMENTO")
-        output.row("Disco", palette.dim("sem leitura"))
+        output.section(tr("Armazenamento"))
+        output.row(tr("Disco"), palette.dim(tr("sem leitura")))
         return
-    output.section("ARMAZENAMENTO", storage["name"])
+    output.section(tr("Armazenamento"), storage["name"])
     ratio = storage["used"] / storage["total"]
     free_ratio = 1 - ratio
     level = "critical" if free_ratio < DISK_CRITICAL_RATIO else "warning" if free_ratio < DISK_WARNING_RATIO else "ok"
-    output.row("Usado", f"{storage_size(storage['used'])} de {storage_size(storage['total'])} ({round(ratio * 100)}%)  " + palette.level(meter(ratio), level))
-    output.row("Livre", palette.level(storage_size(storage["free"]), level))
+    used_text = tr("{used} de {total} ({percent}%)", used=storage_size(storage["used"]), total=storage_size(storage["total"]), percent=round(ratio * 100))
+    output.gauge(tr("Usado"), used_text, ratio, level)
+    output.row(tr("Livre"), palette.level(storage_size(storage["free"]), level))
     details = [storage["media"] or "SSD"]
     if storage["smart"]:
-        details.append("SMART " + ("verificado" if storage["smart"] == "Verified" else storage["smart"]))
+        details.append("SMART " + (tr("verificado") if storage["smart"] == "Verified" else storage["smart"]))
     if security:
-        details.append("FileVault " + ("ligado" if security["filevault"] else palette.red("desligado")))
-    output.row("Disco", " · ".join(details))
+        details.append("FileVault " + (tr("ligado") if security["filevault"] else palette.red(tr("desligado"))))
+    output.row(tr("Disco"), " · ".join(details))
 
 
 def render_memory(output, palette, memory):
     if not memory or not memory["total"]:
-        output.section("MEMÓRIA")
-        output.row("Memória", palette.dim("sem leitura"))
+        output.section(tr("Memória"))
+        output.row(tr("Memória"), palette.dim(tr("sem leitura")))
         return
-    output.section("MEMÓRIA", f"{round(memory['total'] / GIB)} GB")
+    output.section(tr("Memória"), f"{round(memory['total'] / GIB)} GB")
     ratio = memory["used"] / memory["total"]
     pressure_level = "critical" if memory["pressure_level"] >= 4 else "warning" if memory["pressure_level"] >= 2 else "ok"
-    output.row("Em uso", f"{memory_size(memory['used'])} ({round(ratio * 100)}%)  " + palette.level(meter(min(ratio, 1)), pressure_level))
-    output.detail(palette.dim(f"apps {memory_size(memory['app'])} · fixa {memory_size(memory['wired'])} · comprimida {memory_size(memory['compressed'])}"))
-    output.row("Cache", f"{memory_size(memory['cached'])} de arquivos " + palette.dim("(liberado quando faltar)"))
-    pressure = palette.level(PRESSURE_LABELS.get(memory["pressure_level"], "desconhecida"), pressure_level)
+    output.gauge(tr("Em uso"), f"{memory_size(memory['used'])} ({round(ratio * 100)}%)", min(ratio, 1), pressure_level)
+    output.detail(palette.dim(tr("apps {app} · fixa {wired} · comprimida {compressed}", app=memory_size(memory["app"]), wired=memory_size(memory["wired"]), compressed=memory_size(memory["compressed"]))))
+    output.row(tr("Cache"), tr("{size} de arquivos", size=memory_size(memory["cached"])) + " " + palette.dim(tr("(liberado quando faltar)")))
+    pressure = palette.level(tr(PRESSURE_LABELS.get(memory["pressure_level"], "desconhecida")), pressure_level)
     if memory["available_percent"] is not None:
-        pressure += palette.dim(f" · o macOS considera {memory['available_percent']}% disponível")
-    output.row("Pressão", pressure)
+        pressure += palette.dim(" · " + tr("o macOS considera {percent}% disponível", percent=memory["available_percent"]))
+    output.row(tr("Pressão"), pressure)
     if memory["swap_total"]:
         swap_level = "warning" if memory["swap_used"] >= SWAP_WARNING_BYTES else "ok"
-        output.row("Swap", palette.level(memory_size(memory["swap_used"]), swap_level) + f" de {memory_size(memory['swap_total'])}")
+        output.row("Swap", palette.level(memory_size(memory["swap_used"]), swap_level) + " " + tr("de {total}", total=memory_size(memory["swap_total"])))
     else:
-        output.row("Swap", "sem uso")
+        output.row("Swap", tr("sem uso"))
 
 
 def render_cpu(output, palette, activity, hardware):
     subtitle = hardware.get("chip") or ""
     if hardware.get("performance_cores") and hardware.get("efficiency_cores"):
-        subtitle += f" · {hardware['cores']} núcleos ({hardware['performance_cores']} de desempenho, {hardware['efficiency_cores']} de eficiência)"
+        subtitle += " · " + tr("{cores} núcleos ({performance} de desempenho, {efficiency} de eficiência)", cores=hardware["cores"], performance=hardware["performance_cores"], efficiency=hardware["efficiency_cores"])
     elif hardware.get("cores"):
-        subtitle += f" · {hardware['cores']} núcleos"
+        subtitle += " · " + tr("{cores} núcleos", cores=hardware["cores"])
     output.section("CPU", subtitle.strip(" ·"))
     if not activity:
-        output.row("CPU", palette.dim("sem leitura"))
+        output.row("CPU", palette.dim(tr("sem leitura")))
         return
     if activity["idle"] is not None:
         busy = 100 - activity["idle"]
-        output.row("Uso agora", f"{round(busy)}% " + palette.dim(f"(apps {round(activity['user'])}%, sistema {round(activity['system'])}%)"))
+        output.row(tr("Uso agora"), f"{round(busy)}% " + palette.dim(tr("(apps {apps}%, sistema {system}%)", apps=round(activity["user"]), system=round(activity["system"]))))
     if activity["load"]:
         overloaded = hardware.get("cores") and len(activity["load"]) > 1 and activity["load"][1] > hardware["cores"]
         load_text = " · ".join(decimal(value, 2) for value in activity["load"])
-        output.row("Carga média", palette.level(load_text, "warning" if overloaded else "ok") + palette.dim(" (1, 5 e 15 min)"))
+        output.row(tr("Carga média"), palette.level(load_text, "warning" if overloaded else "ok") + palette.dim(" " + tr("(1, 5 e 15 min)")))
     throttled = activity["thermal_warning"] or (activity["speed_limit"] is not None and activity["speed_limit"] < 100)
-    output.row("Temperatura", palette.yellow("limitação térmica registrada") if throttled else palette.green("sem alerta térmico"))
+    output.row(tr("Temperatura"), palette.yellow(tr("limitação térmica registrada")) if throttled else palette.green(tr("sem alerta térmico")))
+
+
+def record_ranking(output, title, groups, key, describe):
+    output.subsection(title, tr("somados por app"))
+    largest = max(group[key] for group in groups) or 1
+    for group in groups:
+        output.record(group["name"], describe(group[key]), group[key] / largest)
 
 
 def render_processes(output, palette, activity):
     if not activity or not activity["by_memory"]:
         return
-    output.section("PROCESSOS", "somados por app")
+    output.section(tr("Processos"), tr("somados por app"))
     name_width = 26
     column = 3 + name_width + 1 + 8
 
@@ -723,50 +896,49 @@ def render_processes(output, palette, activity):
 
     memory_lines = [f"{index}  {label(group).ljust(name_width)} {memory_size(group['memory']).rjust(8)}" for index, group in enumerate(activity["by_memory"], 1)]
     cpu_lines = [f"{index}  {label(group).ljust(name_width)} {(decimal(group['cpu']) + '%').rjust(8)}" for index, group in enumerate(activity["by_cpu"], 1)]
-    for index, line in enumerate(memory_lines):
-        output.record("Mais memória" if index == 0 else "", line)
-    for index, line in enumerate(cpu_lines):
-        output.record("Mais CPU agora" if index == 0 else "", line)
+    output.sections.pop()
+    record_ranking(output, tr("Mais memória"), activity["by_memory"], "memory", memory_size)
+    record_ranking(output, tr("Mais CPU agora"), activity["by_cpu"], "cpu", lambda value: decimal(value) + "%")
     if output.width >= 2 * column + 6:
-        output.emit("  " + palette.dim("Mais memória".ljust(column + 4)) + palette.dim("Mais CPU agora"))
+        output.emit("  " + palette.dim(tr("Mais memória").ljust(column + 4)) + palette.dim(tr("Mais CPU agora")))
         for memory_line, cpu_line in zip(memory_lines, cpu_lines):
             output.emit("  " + memory_line.ljust(column + 4) + cpu_line)
     else:
-        output.emit("  " + palette.dim("Mais memória"))
+        output.emit("  " + palette.dim(tr("Mais memória")))
         for memory_line in memory_lines:
             output.emit("  " + memory_line)
-        output.emit("  " + palette.dim("Mais CPU agora"))
+        output.emit("  " + palette.dim(tr("Mais CPU agora")))
         for cpu_line in cpu_lines:
             output.emit("  " + cpu_line)
 
 
 def render_system(output, palette, hardware, updates):
-    output.section("SISTEMA")
+    output.section(tr("Sistema"))
     if hardware.get("booted_at"):
         uptime = datetime.datetime.now() - hardware["booted_at"]
-        output.row("Ligado há", f"{duration(uptime.total_seconds())} " + palette.dim(f"(desde {short_date(hardware['booted_at'])})"))
+        output.row(tr("Ligado há"), f"{duration(uptime.total_seconds())} " + palette.dim(tr("(desde {date})", date=short_date(hardware["booted_at"]))))
     if updates is None:
-        output.row("Atualizações", palette.dim("sem leitura"))
+        output.row(tr("Atualizações"), palette.dim(tr("sem leitura")))
         return
-    checked = palette.dim(f" (verificado em {short_date(updates['checked_at'])})") if updates["checked_at"] else ""
+    checked = palette.dim(" " + tr("(verificado em {date})", date=short_date(updates["checked_at"]))) if updates["checked_at"] else ""
     if not updates["names"]:
-        output.row("Atualizações", palette.green("nenhuma pendente") + checked)
+        output.row(tr("Atualizações"), palette.green(tr("nenhuma pendente")) + checked)
         return
-    output.row("Atualizações", palette.yellow(f"{len(updates['names'])} disponíveis") + checked)
+    output.row(tr("Atualizações"), palette.yellow(tr("{count} disponíveis", count=len(updates["names"]))) + checked)
     for name in updates["names"]:
         output.detail(palette.dim("· ") + name)
 
 
 def render_security(output, palette, security):
-    output.section("SEGURANÇA")
+    output.section(tr("Segurança"))
     if not security:
-        output.row("Segurança", palette.dim("sem leitura"))
+        output.row(tr("Segurança"), palette.dim(tr("sem leitura")))
         return
 
     def flag(name, enabled, missing_level="warning"):
         if enabled is None:
             return f"{name} {palette.dim('?')}"
-        return f"{name} " + (palette.green("ligado") if enabled else palette.level("desligado", missing_level))
+        return f"{name} " + (palette.green(tr("ligado")) if enabled else palette.level(tr("desligado"), missing_level))
 
     protections = [
         flag("FileVault", security["filevault"], "critical"),
@@ -775,51 +947,51 @@ def render_security(output, palette, security):
         flag("Firewall", security["firewall"]),
     ]
     if output.width >= 90:
-        output.row("Proteções", " · ".join(protections))
+        output.row(tr("Proteções"), " · ".join(protections))
     else:
-        output.row("Proteções", " · ".join(protections[:2]))
+        output.row(tr("Proteções"), " · ".join(protections[:2]))
         output.detail(" · ".join(protections[2:]))
     if not security["backup_configured"]:
-        output.row("Backup", palette.yellow("Time Machine sem destino configurado"))
+        output.row("Backup", palette.yellow(tr("Time Machine sem destino configurado")))
     elif security["latest_backup"]:
         age = datetime.datetime.now() - security["latest_backup"]
-        output.row("Backup", f"último Time Machine há {duration(age.total_seconds())} " + palette.dim(f"({short_date(security['latest_backup'])})"))
+        output.row("Backup", tr("último Time Machine há {time}", time=duration(age.total_seconds())) + " " + palette.dim(f"({short_date(security['latest_backup'])})"))
     else:
-        output.row("Backup", "Time Machine configurado " + palette.dim("(destino não montado agora)"))
+        output.row("Backup", tr("Time Machine configurado") + " " + palette.dim(tr("(destino não montado agora)")))
 
 
 def render_network(output, palette, network):
-    output.section("REDE")
+    output.section(tr("Rede"))
     if not network or not network["interface"]:
-        output.row("Conexão", palette.yellow("sem rota padrão (offline?)"))
+        output.row(tr("Conexão"), palette.yellow(tr("sem rota padrão (offline?)")))
     else:
         port = network["port"] or network["interface"]
-        output.row("Conexão", f"{port} ({network['interface']})" + (f" · {network['address']}" if network["address"] else ""))
+        output.row(tr("Conexão"), f"{port} ({network['interface']})" + (f" · {network['address']}" if network["address"] else ""))
     tailscale = (network or {}).get("tailscale")
     if tailscale:
         if tailscale["running"] and tailscale["online"]:
-            output.row("Tailscale", palette.green("online") + f" · {tailscale['address']} · {tailscale['peers_online']} de {tailscale['peers_total']} máquinas online")
+            output.row("Tailscale", palette.green("online") + f" · {tailscale['address']} · " + tr("{online} de {total} máquinas online", online=tailscale["peers_online"], total=tailscale["peers_total"]))
         else:
-            output.row("Tailscale", palette.yellow("desconectado"))
+            output.row("Tailscale", palette.yellow(tr("desconectado")))
 
 
 def render_disk_usage(output, palette, usage):
-    output.section("PASTAS QUE MAIS OCUPAM", "pastas protegidas sem acesso ficam de fora")
+    output.section(tr("Pastas que mais ocupam"), tr("pastas protegidas sem acesso ficam de fora"))
     if not usage["largest"]:
-        output.row("Pastas", palette.dim("sem leitura"))
+        output.row(tr("Pastas"), palette.dim(tr("sem leitura")))
         return
     for path, size in usage["largest"]:
-        output.record(storage_size(size), friendly_path(path))
+        output.record(friendly_path(path), storage_size(size), size / max(usage["largest"][0][1], 1))
         output.emit(f"  {storage_size(size).rjust(9)}  {friendly_path(path)}")
     if usage["unmeasured"]:
-        output.emit(palette.dim(f"  {storage_size(usage['unmeasured']).rjust(9)}  resto dos seus dados (pastas menores e áreas que só o sistema lê)"))
-    output.emit(palette.dim("  Tamanhos pelo du: arquivos clonados no APFS podem aparecer em mais de uma pasta."))
+        output.emit(palette.dim(f"  {storage_size(usage['unmeasured']).rjust(9)}  " + tr("resto dos seus dados (pastas menores e áreas que só o sistema lê)")))
+    output.emit(palette.dim("  " + tr("Tamanhos pelo du: arquivos clonados no APFS podem aparecer em mais de uma pasta.")))
     for clone in usage.get("clones") or []:
         if clone["count"] < 2:
             continue
         output.emit()
-        output.emit(f"  {palette.yellow('●')} {clone['count']} cópias de assinatura do app {clone['application']} esquecidas em /var/folders")
-        output.detail(palette.dim(f"ocupam de verdade uns {storage_size(clone['real_bytes'])}; com o app fechado, podem ser apagadas:"))
+        output.emit(f"  {palette.yellow('●')} " + tr("{count} cópias de assinatura do app {application} esquecidas em /var/folders", count=clone["count"], application=clone["application"]))
+        output.detail(palette.dim(tr("ocupam de verdade uns {size}; com o app fechado, podem ser apagadas:", size=storage_size(clone["real_bytes"]))))
         output.detail(palette.dim(f"rm -rf '{clone['path']}'/*"))
 
 
@@ -833,16 +1005,20 @@ def safely(collector, *arguments):
 def parse_arguments():
     parser = argparse.ArgumentParser(
         prog="macscan",
-        description="Mostra como está o Mac: bateria, armazenamento, memória, CPU, processos, segurança e rede.",
+        description=tr("Mostra como está o Mac: bateria, armazenamento, memória, CPU, processos, segurança e rede."),
     )
-    parser.add_argument("-d", "--disk", action="store_true", help="lista também as pastas que mais ocupam espaço (leva mais tempo)")
-    parser.add_argument("--no-color", action="store_true", help="saída sem cores")
-    parser.add_argument("--json", action="store_true", help="saída em JSON (usada pelo Toolbelt)")
+    parser.add_argument("-d", "--disk", action="store_true", help=tr("lista também as pastas que mais ocupam espaço (leva mais tempo)"))
+    parser.add_argument("--no-color", action="store_true", help=tr("saída sem cores"))
+    parser.add_argument("--json", action="store_true", help=tr("saída em JSON (usada pelo Toolbelt)"))
+    parser.add_argument("--lang", choices=LANGUAGES, help=tr("idioma da saída (padrão: o do macOS)"))
     return parser.parse_args()
 
 
 def main():
+    Language.choose()
     arguments = parse_arguments()
+    if arguments.lang:
+        Language.choose(arguments.lang)
     palette = Palette(sys.stdout.isatty() and not arguments.no_color and not arguments.json and "NO_COLOR" not in os.environ)
     width = shutil.get_terminal_size((100, 24)).columns
     collectors = {

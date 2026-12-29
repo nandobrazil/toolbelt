@@ -9,6 +9,8 @@ struct MacscanFinding: Decodable, Hashable {
 struct MacscanRow: Decodable, Hashable {
     let label: String
     let value: String
+    let ratio: Double?
+    let level: String?
 }
 
 struct MacscanSection: Decodable, Hashable {
@@ -37,7 +39,12 @@ final class SystemReportModel: ObservableObject {
         errorMessage = nil
         includesDisk = includingDisk
         isPythonMissing = false
-        CommandLineTool.run("macscan", arguments: ["--json"] + (includingDisk ? ["--disk"] : [])) { [weak self] result in
+        let language = Bundle.main.preferredLocalizations.first ?? "en"
+        CommandLineTool.run(
+            "macscan",
+            arguments: ["--json"] + (includingDisk ? ["--disk"] : []),
+            environment: ["MACSCAN_LANG": language]
+        ) { [weak self] result in
             self?.finish(result)
         }
     }
@@ -188,10 +195,14 @@ private struct FindingsView: View {
 private struct SectionCard: View {
     let section: MacscanSection
 
+    private static let labelWidth: CGFloat = 120
+    private static let rankedLabelWidth: CGFloat = 280
+    private static let rankedValueWidth: CGFloat = 90
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text(section.title.capitalized)
+                Text(section.title)
                     .font(.headline)
                 if let subtitle = section.subtitle {
                     Text(subtitle)
@@ -200,14 +211,10 @@ private struct SectionCard: View {
                 }
             }
             ForEach(Array(section.rows.enumerated()), id: \.offset) { _, row in
-                HStack(alignment: .top, spacing: 12) {
-                    Text(row.label)
-                        .foregroundStyle(.secondary)
-                        .frame(width: 120, alignment: .leading)
-                    Text(row.value)
-                        .font(usesMonospace ? .system(.body, design: .monospaced) : .body)
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                if isRanking, let ratio = row.ratio {
+                    rankedRow(row, ratio: ratio)
+                } else {
+                    plainRow(row)
                 }
             }
         }
@@ -216,7 +223,47 @@ private struct SectionCard: View {
         .background(RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.05)))
     }
 
-    private var usesMonospace: Bool {
-        section.rows.contains { $0.value.contains("█") || $0.value.contains("  ") }
+    private var isRanking: Bool {
+        section.rows.allSatisfy { $0.ratio != nil }
+    }
+
+    private func plainRow(_ row: MacscanRow) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text(row.label)
+                .foregroundStyle(.secondary)
+                .frame(width: Self.labelWidth, alignment: .leading)
+            VStack(alignment: .leading, spacing: 5) {
+                Text(row.value)
+                    .textSelection(.enabled)
+                if let ratio = row.ratio {
+                    RatioBar(ratio: ratio, color: color(for: row.level))
+                        .padding(.bottom, 3)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func rankedRow(_ row: MacscanRow, ratio: Double) -> some View {
+        HStack(spacing: 12) {
+            Text(row.label)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .textSelection(.enabled)
+                .help(row.label)
+                .frame(width: Self.rankedLabelWidth, alignment: .leading)
+            RatioBar(ratio: ratio, color: color(for: row.level))
+            Text(row.value)
+                .monospacedDigit()
+                .frame(width: Self.rankedValueWidth, alignment: .trailing)
+        }
+    }
+
+    private func color(for level: String?) -> NSColor {
+        switch level {
+        case "critical": return ChartPalette.critical
+        case "warning": return ChartPalette.warning
+        default: return ChartPalette.primary
+        }
     }
 }

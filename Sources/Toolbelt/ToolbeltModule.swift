@@ -65,18 +65,24 @@ enum CommandLineToolError: LocalizedError {
 }
 
 enum CommandLineTool {
-    static func run(_ name: String, arguments: [String], completion: @escaping (Result<Data, CommandLineToolError>) -> Void) {
+    static func run(
+        _ name: String,
+        arguments: [String],
+        environment: [String: String] = [:],
+        completion: @escaping (Result<Data, CommandLineToolError>) -> Void
+    ) {
         DispatchQueue.global(qos: .userInitiated).async {
-            let result = runSynchronously(name, arguments: arguments)
+            let result = runSynchronously(name, arguments: arguments, environment: environment)
             DispatchQueue.main.async { completion(result) }
         }
     }
 
-    private static func runSynchronously(_ name: String, arguments: [String]) -> Result<Data, CommandLineToolError> {
+    private static func runSynchronously(_ name: String, arguments: [String], environment: [String: String]) -> Result<Data, CommandLineToolError> {
         guard PythonRuntime.isAvailable else { return .failure(.pythonMissing) }
         let process = Process()
         process.executableURL = URL(fileURLWithPath: path(name))
         process.arguments = arguments
+        process.environment = ProcessInfo.processInfo.environment.merging(environment) { _, added in added }
         let output = Pipe()
         let errors = Pipe()
         process.standardOutput = output
