@@ -22,6 +22,20 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         window.makeKeyAndOrderFront(nil)
     }
 
+    func refreshIfVisible() {
+        guard window?.isVisible == true else { return }
+        bridge.refresh()
+    }
+
+    func windowDidBecomeKey(_ notification: Notification) {
+        bridge.refresh()
+        bridge.rescanMenuBar()
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        window = nil
+    }
+
     private func makeWindow() -> NSWindow {
         let hostingController = NSHostingController(rootView: SettingsView(settings: AppSettings.shared, bridge: bridge, updater: updater))
         let window = NSWindow(contentViewController: hostingController)

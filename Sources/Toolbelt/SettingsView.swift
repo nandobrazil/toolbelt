@@ -89,6 +89,8 @@ final class SettingsBridge: ObservableObject {
     @Published var menuBarLayout = MenuBarLayout()
     @Published var isMovingMenuBarItem = false
     @Published var menuBarMoveOutcome: MenuBarMoveOutcome?
+    @Published var claudeCommandError: String?
+    @Published var isPythonMissing = false
 
     var modules: [ModuleInfo] = []
     var loadClipboardStats: () -> ClipboardStats = { ClipboardStats() }
@@ -104,6 +106,7 @@ final class SettingsBridge: ObservableObject {
     var openSystemReport: () -> Void = {}
     var loginClaude: (String) -> Void = { _ in }
     var loadMenuBarLayout: () -> MenuBarLayout = { MenuBarLayout() }
+    var rescanMenuBar: () -> Void = {}
     var openFeedback: (FeedbackKind) -> Void = { _ in }
     var moveMenuBarItem: (String, MenuBarLayoutTarget, @escaping (MenuBarMoveOutcome) -> Void) -> Void = { _, _, completion in
         completion(.unchanged)
@@ -119,6 +122,16 @@ final class SettingsBridge: ObservableObject {
                 menuBarLayout = layout
             }
         }
+    }
+
+    func claudeCommandFinished(_ error: CommandLineToolError?) {
+        claudeCommandError = error?.localizedDescription
+        if case .pythonMissing = error {
+            isPythonMissing = true
+        } else {
+            isPythonMissing = false
+        }
+        refresh()
     }
 
     func requestMenuBarMove(_ identifier: String, to target: MenuBarLayoutTarget) {
@@ -154,9 +167,6 @@ struct SettingsView: View {
         }
         .frame(minWidth: 720, minHeight: 500)
         .onAppear(perform: bridge.refresh)
-        .onReceive(Timer.publish(every: 2, on: .main, in: .common).autoconnect()) { _ in
-            bridge.refresh()
-        }
     }
 }
 
@@ -206,6 +216,53 @@ private struct ModuleToggleSection: View {
     }
 }
 
+struct ModuleToggle: View {
+    @ObservedObject var settings: AppSettings
+    let module: ModuleInfo
+
+    var body: some View {
+        Toggle(isOn: Binding(
+            get: { settings.isModuleEnabled(module.id) },
+            set: { settings.setModule(module.id, enabled: $0) }
+        )) {
+            HStack(spacing: 10) {
+                Image(systemName: module.symbolName)
+                    .frame(width: 22)
+                    .foregroundStyle(Color.accentColor)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(module.title)
+                    Text(module.summary)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .toggleStyle(.switch)
+    }
+}
+
+struct AccessibilityStatusRow: View {
+    @ObservedObject var bridge: SettingsBridge
+
+    var body: some View {
+        HStack {
+            Label("Acessibilidade", systemImage: "hand.raised")
+            Spacer()
+            if bridge.isAccessibilityTrusted {
+                Label("Permitida", systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+            } else {
+                Label("Necessária", systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.orange)
+                Button("Abrir Ajustes…") {
+                    AccessibilityPermission.requestIfNeeded()
+                    AccessibilityPermission.openSettings()
+                }
+            }
+        }
+    }
+}
+
 private struct GeneralSettingsPage: View {
     @ObservedObject var settings: AppSettings
     @ObservedObject var bridge: SettingsBridge
@@ -247,49 +304,19 @@ private struct GeneralSettingsPage: View {
             } header: {
                 Text("Idioma")
             } footer: {
-                Text("Automático usa o idioma do Mac quando ele é português ou inglês; nos outros idiomas, fica em português.")
+                Text("Automático usa português em Macs em português e inglês em todos os outros.")
             }
 
             UpdateSettingsSection(settings: settings, updater: updater)
 
             Section("Módulos") {
                 ForEach(bridge.modules) { module in
-                    Toggle(isOn: Binding(
-                        get: { settings.isModuleEnabled(module.id) },
-                        set: { settings.setModule(module.id, enabled: $0) }
-                    )) {
-                        HStack(spacing: 10) {
-                            Image(systemName: module.symbolName)
-                                .frame(width: 22)
-                                .foregroundStyle(Color.accentColor)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(module.title)
-                                Text(module.summary)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    .toggleStyle(.switch)
+                    ModuleToggle(settings: settings, module: module)
                 }
             }
 
             Section {
-                HStack {
-                    Label("Acessibilidade", systemImage: "hand.raised")
-                    Spacer()
-                    if bridge.isAccessibilityTrusted {
-                        Label("Permitida", systemImage: "checkmark.circle.fill")
-                            .foregroundStyle(.green)
-                    } else {
-                        Label("Necessária", systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
-                        Button("Abrir Ajustes…") {
-                            AccessibilityPermission.requestIfNeeded()
-                            AccessibilityPermission.openSettings()
-                        }
-                    }
-                }
+                AccessibilityStatusRow(bridge: bridge)
             } header: {
                 Text("Permissões")
             } footer: {
@@ -306,7 +333,7 @@ private struct MenuBarSettingsPage: View {
 
     var body: some View {
         Form {
-            ModuleToggleSection(settings: settings, section: .menuBar, summary: "Esconde ícones da barra e mostra todos num painel abaixo da setinha.")
+            ModuleToggleSection(settings: settings, section: .menuBar, summary: "Esconde ícones da barra e mostra todos num painel abaixo do cinto.")
 
             if settings.isModuleEnabled("menuBarOverflow") {
                 Section {
@@ -315,6 +342,13 @@ private struct MenuBarSettingsPage: View {
                     Text("O que fica na barra")
                 } footer: {
                     MenuBarLayoutFooter()
+                }
+                .onAppear(perform: bridge.rescanMenuBar)
+
+                Section("Como usar") {
+                    InstructionRow(symbol: "cursorarrow.click", text: "Clique no ícone do Toolbelt para abrir o painel com os ícones escondidos.")
+                    InstructionRow(symbol: "option", text: "⌥ clique no ícone liga e desliga o modo organizar.")
+                    InstructionRow(symbol: "contextualmenu.and.cursorarrow", text: "Clique direito mostra o menu rápido dos módulos.")
                 }
             }
 
@@ -392,12 +426,6 @@ private struct MenuBarSettingsPage: View {
             } footer: {
                 Text("No modo organizar a barra aparece inteira com o traço ┊. Segure ⌘ e arraste para a esquerda do traço os ícones que devem ficar escondidos.")
             }
-
-            Section("Como usar") {
-                InstructionRow(symbol: "cursorarrow.click", text: "Clique no ícone do Toolbelt para abrir o painel com os ícones escondidos.")
-                InstructionRow(symbol: "option", text: "⌥ clique no ícone liga e desliga o modo organizar.")
-                InstructionRow(symbol: "contextualmenu.and.cursorarrow", text: "Clique direito mostra o menu rápido dos módulos.")
-            }
         }
         .formStyle(.grouped)
     }
@@ -457,7 +485,7 @@ private struct ClipboardSettingsPage: View {
             } header: {
                 Text("Histórico")
             } footer: {
-                Text("Cada print ocupa alguns MB. Senhas copiadas de gerenciadores de senha nunca entram no histórico.")
+                Text("Cada print ocupa alguns MB. Itens fixados com ⌘P não contam no limite nem saem ao limpar. Senhas copiadas de gerenciadores de senha nunca entram no histórico.")
             }
 
             ClipboardArchiveSection(settings: settings)
@@ -705,6 +733,8 @@ private struct AppSwitcherSettingsPage: View {
                     .toggleStyle(.switch)
                 Toggle("Incluir janelas minimizadas", isOn: $settings.values.appSwitcher.includesMinimized)
                     .toggleStyle(.switch)
+                Toggle("Incluir outras mesas, tela cheia e apps escondidos", isOn: $settings.values.appSwitcher.includesOtherSpaces)
+                    .toggleStyle(.switch)
                 Picker("Mostrar o painel após", selection: $settings.values.appSwitcher.showDelayMilliseconds) {
                     Text("Imediatamente").tag(0)
                     Text("80 ms").tag(80)
@@ -751,7 +781,7 @@ private struct AppSwitcherSettingsPage: View {
             }
         }
         .formStyle(.grouped)
-        .onReceive(Timer.publish(every: 2, on: .main, in: .common).autoconnect()) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             screenRecordingGranted = ScreenRecordingPermission.isGranted
         }
     }
@@ -803,7 +833,7 @@ private struct SystemMonitorSettingsPage: View {
             } header: {
                 Text("Alertas")
             } footer: {
-                Text("Também avisa quando a pressão de memória fica alta. Cada aviso aparece uma vez e só volta depois que a situação normalizar. O ícone fica laranja ou vermelho enquanto houver algo errado.")
+                Text("Também avisa quando a pressão de memória fica alta. Cada aviso aparece uma vez, só volta depois que a situação normalizar e no máximo uma vez por hora. O ícone fica laranja ou vermelho enquanto houver algo errado.")
             }
 
             Section {
@@ -843,14 +873,8 @@ private struct ClaudeSettingsPage: View {
                 ForEach(bridge.claudeAccounts) { account in
                     ClaudeAccountRow(
                         account: account,
-                        onRename: { alias in
-                            bridge.renameClaudeAccount(account.account, alias)
-                            bridge.refresh()
-                        },
-                        onUse: {
-                            bridge.useClaudeAccount(account.account)
-                            bridge.refresh()
-                        },
+                        onRename: { alias in bridge.renameClaudeAccount(account.account, alias) },
+                        onUse: { bridge.useClaudeAccount(account.account) },
                         onLogin: { bridge.loginClaude(account.account) },
                         onRemove: { accountPendingRemoval = account },
                         onOpenTerminal: { bridge.openClaudeTerminal(account.account) }
@@ -860,6 +884,16 @@ private struct ClaudeSettingsPage: View {
                     TextField("Apelido da nova conta (opcional)", text: $newAlias)
                         .onSubmit(addAccount)
                     Button("Adicionar conta", action: addAccount)
+                }
+                if let message = bridge.claudeCommandError {
+                    HStack {
+                        Label(message, systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                        if bridge.isPythonMissing {
+                            Spacer()
+                            Button("Instalar…", action: PythonRuntime.requestInstallation)
+                        }
+                    }
                 }
             } header: {
                 Text("Contas")
@@ -875,7 +909,6 @@ private struct ClaudeSettingsPage: View {
         ) { account in
             Button("Remover e sair da conta", role: .destructive) {
                 bridge.removeClaudeAccount(account.account)
-                bridge.refresh()
             }
         } message: { _ in
             Text("O login dessa conta é encerrado; a pasta de configuração fica no disco.")
@@ -885,7 +918,6 @@ private struct ClaudeSettingsPage: View {
     private func addAccount() {
         bridge.addClaudeAccount(newAlias.trimmingCharacters(in: .whitespaces))
         newAlias = ""
-        bridge.refresh()
     }
 }
 
@@ -1063,9 +1095,19 @@ private struct UpdateSettingsSection: View {
                 ProgressView().controlSize(.small)
                 Text("Instalando e reabrindo…")
             }
-        case .failed(let message):
-            Label(message, systemImage: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
+        case .failed(let message, let release):
+            VStack(alignment: .leading, spacing: 8) {
+                Label(message, systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.orange)
+                if let release {
+                    HStack {
+                        Button("Tentar de novo") {
+                            updater.installAvailableUpdate()
+                        }
+                        Link("Baixar pelo site", destination: release.downloadPageURL)
+                    }
+                }
+            }
         }
     }
 }

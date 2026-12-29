@@ -7,6 +7,8 @@ final class SystemMonitorModule: NSObject, ToolbeltModule, NSMenuDelegate {
     let summary = String(localized: "RAM, swap e disco na barra, alertas quando apertar e o relatório completo do macscan.")
     let symbolName = "gauge.with.dots.needle.33percent"
 
+    private static let backgroundSampleInterval = 60
+
     private enum Alert: String {
         case disk
         case swap
@@ -16,7 +18,8 @@ final class SystemMonitorModule: NSObject, ToolbeltModule, NSMenuDelegate {
     private var statusItem: NSStatusItem?
     private let menu = NSMenu()
     private var sampleTimer: Timer?
-    private var activeAlerts: Set<Alert> = []
+    private var alertThrottle = AlertThrottle()
+    private var sampleInterval: Int?
     private(set) var snapshot = SystemSnapshot()
     private var registeredSettings: SystemMonitorSettings?
     var onOpenReport: (() -> Void)?
@@ -24,6 +27,9 @@ final class SystemMonitorModule: NSObject, ToolbeltModule, NSMenuDelegate {
     var onChange: (() -> Void)?
 
     private var settings: SystemMonitorSettings { AppSettings.shared.values.systemMonitor }
+    private var isShownInMenuBar: Bool {
+        settings.showInMenuBar || AppSettings.shared.values.menuBar.inlineInfo.contains { [.memory, .swap, .disk].contains($0) }
+    }
 
     func start() {
         applySettings()
@@ -32,9 +38,10 @@ final class SystemMonitorModule: NSObject, ToolbeltModule, NSMenuDelegate {
     func stop() {
         sampleTimer?.invalidate()
         sampleTimer = nil
+        sampleInterval = nil
         removeStatusItem()
         registeredSettings = nil
-        activeAlerts.removeAll()
+        alertThrottle = AlertThrottle()
     }
 
     func settingsDidChange() {
@@ -48,25 +55,39 @@ final class SystemMonitorModule: NSObject, ToolbeltModule, NSMenuDelegate {
 
     private func applySettings() {
         let current = settings
+        scheduleSampling()
         guard current != registeredSettings else { return }
-        let intervalChanged = current.refreshSeconds != registeredSettings?.refreshSeconds
+        let didEnableAlerts = current.alertsEnabled && registeredSettings?.alertsEnabled == false
         registeredSettings = current
         if current.showInMenuBar {
             createStatusItemIfNeeded()
         } else {
             removeStatusItem()
         }
-        if current.alertsEnabled {
+        if didEnableAlerts {
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
         }
-        if intervalChanged || sampleTimer == nil {
-            sampleTimer?.invalidate()
-            sampleTimer = Timer.scheduledTimer(withTimeInterval: TimeInterval(max(current.refreshSeconds, 5)), repeats: true) { [weak self] _ in
-                self?.sample()
-            }
-            sampleTimer?.tolerance = TimeInterval(current.refreshSeconds) / 2
-        }
         sample()
+    }
+
+    private func scheduleSampling() {
+        let interval = Self.sampleInterval(refreshSeconds: settings.refreshSeconds, isShown: isShownInMenuBar, hasAlerts: settings.alertsEnabled)
+        guard interval != sampleInterval else { return }
+        sampleInterval = interval
+        sampleTimer?.invalidate()
+        sampleTimer = nil
+        guard let interval else { return }
+        sampleTimer = Timer.scheduledTimer(withTimeInterval: TimeInterval(interval), repeats: true) { [weak self] _ in
+            self?.sample()
+        }
+        sampleTimer?.tolerance = TimeInterval(interval) / 2
+    }
+
+    static func sampleInterval(refreshSeconds: Int, isShown: Bool, hasAlerts: Bool) -> Int? {
+        if isShown {
+            return max(refreshSeconds, 5)
+        }
+        return hasAlerts ? max(refreshSeconds, backgroundSampleInterval) : nil
     }
 
     private func createStatusItemIfNeeded() {
@@ -171,7 +192,7 @@ final class SystemMonitorModule: NSObject, ToolbeltModule, NSMenuDelegate {
     private func evaluateAlerts() {
         let current = settings
         guard current.alertsEnabled else {
-            activeAlerts.removeAll()
+            alertThrottle = AlertThrottle()
             return
         }
         let diskPercent = snapshot.diskFreeRatio * 100
@@ -197,24 +218,7 @@ final class SystemMonitorModule: NSObject, ToolbeltModule, NSMenuDelegate {
     }
 
     private func update(_ alert: Alert, isActive: Bool, isCleared: Bool, message: String) {
-        if isActive && !activeAlerts.contains(alert) {
-            activeAlerts.insert(alert)
-            notify(message, identifier: alert.rawValue)
-        } else if isCleared {
-            activeAlerts.remove(alert)
-        }
-    }
-
-    private func notify(_ message: String, identifier: String) {
-        let content = UNMutableNotificationContent()
-        content.title = "Toolbelt"
-        content.body = message
-        content.sound = .default
-        let request = UNNotificationRequest(identifier: "toolbelt.system.\(identifier)", content: content, trigger: nil)
-        UNUserNotificationCenter.current().add(request) { error in
-            if let error {
-                NSLog("Toolbelt: notification failed: \(error.localizedDescription)")
-            }
-        }
+        guard alertThrottle.shouldNotify(alert.rawValue, isActive: isActive, isCleared: isCleared, at: Date()) else { return }
+        NotificationRouter.shared.post(identifier: "toolbelt.system.\(alert.rawValue)", title: "Toolbelt", body: message)
     }
 }

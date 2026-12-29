@@ -3,7 +3,7 @@ import AppKit
 final class MenuBarOverflowModule: ToolbeltModule {
     let identifier = "menuBarOverflow"
     let title = String(localized: "Esconder ícones da barra")
-    let summary = String(localized: "Esconde ícones da barra e mostra todos num painel abaixo da setinha.")
+    let summary = String(localized: "Esconde ícones da barra e mostra todos num painel abaixo do cinto.")
     let symbolName = "menubar.arrow.up.rectangle"
     let requiresAccessibility = true
 
@@ -16,19 +16,22 @@ final class MenuBarOverflowModule: ToolbeltModule {
     private var separatorItem: NSStatusItem?
     private var autoCollapseTimer: Timer?
     private var popupWatchTimer: Timer?
-    private static let cacheRefreshInterval: TimeInterval = 15
-
     private static let moveRevealDelay: TimeInterval = 0.4
+    private static let collapseSettleDelay: TimeInterval = 0.6
+    private static let applicationLaunchDelay: TimeInterval = 2
+    private static let slowScanThreshold: TimeInterval = 0.5
 
     private(set) var isCollapsed = false
     private(set) var cachedExtras: [MenuBarExtra] = []
     private var cachedSeparatorMinX: CGFloat?
     private var isMovingItem = false
-    private var cacheTimer: Timer?
     private var isRefreshingCache = false
     private var pendingRefreshCompletions: [([MenuBarExtra]) -> Void] = []
     private var workspaceObservers: [NSObjectProtocol] = []
+    private var screenObserver: NSObjectProtocol?
+    private var scheduledRefresh: DispatchWorkItem?
     var onStateChange: (() -> Void)?
+    var onLayoutChange: (() -> Void)?
 
     func start() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -40,16 +43,31 @@ final class MenuBarOverflowModule: ToolbeltModule {
         item.button?.toolTip = String(localized: "Arraste com ⌘ os ícones para a esquerda deste traço para escondê-los")
         separatorItem = item
         collapse()
-        refreshCache()
-        cacheTimer = Timer.scheduledTimer(withTimeInterval: Self.cacheRefreshInterval, repeats: true) { [weak self] _ in
-            self?.refreshCache()
-        }
         let center = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
             workspaceObservers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self?.refreshCache() }
+                self?.scheduleRefresh(after: Self.applicationLaunchDelay)
             })
         }
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.scheduleRefresh(after: Self.applicationLaunchDelay)
+        }
+    }
+
+    func accessibilityDidChange() {
+        guard AccessibilityPermission.isTrusted else { return }
+        refreshCache()
+    }
+
+    private func scheduleRefresh(after delay: TimeInterval) {
+        scheduledRefresh?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.refreshCache() }
+        scheduledRefresh = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
     }
 
     func refreshCache(completion: (([MenuBarExtra]) -> Void)? = nil) {
@@ -59,10 +77,10 @@ final class MenuBarOverflowModule: ToolbeltModule {
         guard isCollapsed, !isRefreshingCache else { return }
         isRefreshingCache = true
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let startedAt = Date()
+            let startedAt = ProcessInfo.processInfo.systemUptime
             let extras = MenuBarExtras.all()
-            let elapsed = Date().timeIntervalSince(startedAt)
-            if elapsed > 0.5 {
+            let elapsed = ProcessInfo.processInfo.systemUptime - startedAt
+            if elapsed > Self.slowScanThreshold {
                 NSLog("Toolbelt: slow menu bar scan, found \(extras.count) items in \(String(format: "%.2f", elapsed)) s")
             }
             DispatchQueue.main.async {
@@ -75,12 +93,17 @@ final class MenuBarOverflowModule: ToolbeltModule {
                 let completions = self.pendingRefreshCompletions
                 self.pendingRefreshCompletions.removeAll()
                 completions.forEach { $0(hidden) }
+                self.onLayoutChange?()
             }
         }
     }
 
     func stop() {
-        cacheTimer?.invalidate()
+        scheduledRefresh?.cancel()
+        if let screenObserver {
+            NotificationCenter.default.removeObserver(screenObserver)
+        }
+        screenObserver = nil
         workspaceObservers.forEach(NSWorkspace.shared.notificationCenter.removeObserver)
         workspaceObservers.removeAll()
         autoCollapseTimer?.invalidate()
@@ -181,13 +204,15 @@ final class MenuBarOverflowModule: ToolbeltModule {
         separatorItem.button?.isHidden = true
         isCollapsed = true
         onStateChange?()
+        scheduleRefresh(after: Self.collapseSettleDelay)
     }
 
     func open(_ extra: MenuBarExtra) {
         reveal()
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.revealSettleDelay) { [weak self] in
+            let existingWindows = MenuBarExtras.overlayWindows(of: extra.processIdentifier)
             extra.press()
-            self?.collapseWhenPopupCloses(for: extra.processIdentifier)
+            self?.collapseWhenPopupCloses(for: extra.processIdentifier, ignoring: existingWindows)
         }
     }
 
@@ -200,13 +225,13 @@ final class MenuBarOverflowModule: ToolbeltModule {
         onStateChange?()
     }
 
-    private func collapseWhenPopupCloses(for processIdentifier: pid_t) {
+    private func collapseWhenPopupCloses(for processIdentifier: pid_t, ignoring existingWindows: Set<CGWindowID>) {
         popupWatchTimer?.invalidate()
         var sawPopup = false
         var elapsed: TimeInterval = 0
         popupWatchTimer = Timer.scheduledTimer(withTimeInterval: Self.popupPollInterval, repeats: true) { [weak self] timer in
             elapsed += Self.popupPollInterval
-            let isOpen = MenuBarExtras.hasOpenPopup(for: processIdentifier)
+            let isOpen = !MenuBarExtras.overlayWindows(of: processIdentifier).isSubset(of: existingWindows)
             if isOpen {
                 sawPopup = true
             }

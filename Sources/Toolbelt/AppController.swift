@@ -20,6 +20,10 @@ final class AppController: NSObject {
     private var chevronItem: NSStatusItem?
     private var runningModuleIdentifiers: Set<String> = []
     private var settingsSubscription: AnyCancellable?
+    private var accessibilityObserver: NSObjectProtocol?
+    private var areModulesStarted = false
+    private lazy var welcomeWindow = WelcomeWindowController(bridge: settingsWindow.bridge)
+    private static let welcomePanelDelay: TimeInterval = 0.8
     private static let defaultItemPositions: [String: Double] = [
         "toolbelt.claude": 340,
         "toolbelt.system": 352,
@@ -29,6 +33,8 @@ final class AppController: NSObject {
 
     func start() {
         NSLog("Toolbelt: started, accessibility trusted=\(AccessibilityPermission.isTrusted)")
+        AccessibilityPermission.limitMessagingTime()
+        let isWelcomeNeeded = LaunchAtLogin.isWelcomeNeeded()
         NativeWindowSwitching.restoreOnExit()
         AppLanguage.atLaunch.apply()
         LaunchAtLogin.configureOnFirstLaunch()
@@ -36,17 +42,19 @@ final class AppController: NSObject {
         restoreMissingItemPositions()
         configureSettingsBridge()
 
-        startIfEnabled(claudeAccounts)
-        createChevron()
         menuBarOverflow.onStateChange = { [weak self] in self?.updateChevronIcon() }
         panel.onClose = { [weak self] in self?.updateChevronIcon() }
-        for module in modules where module !== claudeAccounts {
-            startIfEnabled(module)
+        if isWelcomeNeeded {
+            createChevron()
+            updateChevronIcon()
+            welcomeWindow.show { [weak self] in self?.finishWelcome() }
+        } else {
+            startModules()
+            requestAccessibilityIfUseful()
         }
-        if modules.contains(where: { $0.requiresAccessibility && settings.isModuleEnabled($0.identifier) }) {
-            AccessibilityPermission.requestIfNeeded()
+        accessibilityObserver = AccessibilityPermission.observeChanges { [weak self] in
+            self?.accessibilityDidChange()
         }
-        updateChevronIcon()
         updater.onChange = { [weak self] in self?.updateChevronIcon() }
         updater.onOpenSettings = { [weak self] in self?.openSettings(section: .general) }
         updater.start()
@@ -62,6 +70,38 @@ final class AppController: NSObject {
             .dropFirst()
             .debounce(for: .milliseconds(150), scheduler: RunLoop.main)
             .sink { [weak self] _ in self?.applySettings() }
+    }
+
+    private func startModules() {
+        areModulesStarted = true
+        startIfEnabled(claudeAccounts)
+        createChevron()
+        for module in modules where module !== claudeAccounts {
+            startIfEnabled(module)
+        }
+        updateChevronIcon()
+    }
+
+    private func finishWelcome() {
+        LaunchAtLogin.finishWelcome()
+        startModules()
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.welcomePanelDelay) { [weak self] in
+            guard let self, !self.panel.isVisible else { return }
+            self.togglePanel()
+        }
+    }
+
+    private func requestAccessibilityIfUseful() {
+        if modules.contains(where: { $0.requiresAccessibility && settings.isModuleEnabled($0.identifier) }) {
+            AccessibilityPermission.requestIfNeeded()
+        }
+    }
+
+    private func accessibilityDidChange() {
+        if isRunning(menuBarOverflow) {
+            menuBarOverflow.accessibilityDidChange()
+        }
+        settingsWindow.bridge.refresh()
     }
 
     private func restoreMissingItemPositions() {
@@ -108,7 +148,16 @@ final class AppController: NSObject {
         claudeAccounts.onOpenSettings = { [weak self] in self?.openSettings(section: .claude) }
         systemMonitor.onOpenReport = { [weak self] in self?.openSystemReport() }
         systemMonitor.onChange = { [weak self] in self?.updateChevronIcon() }
-        claudeAccounts.onChange = { [weak self] in self?.updateChevronIcon() }
+        claudeAccounts.onChange = { [weak self] in
+            self?.updateChevronIcon()
+            self?.settingsWindow.refreshIfVisible()
+        }
+        claudeAccounts.onCommandFinished = { [weak self] error in self?.settingsWindow.bridge.claudeCommandFinished(error) }
+        menuBarOverflow.onLayoutChange = { [weak self] in self?.settingsWindow.refreshIfVisible() }
+        bridge.rescanMenuBar = { [weak self] in
+            guard let self, self.isRunning(self.menuBarOverflow) else { return }
+            self.menuBarOverflow.refreshCache()
+        }
         systemMonitor.onOpenSettings = { [weak self] in self?.openSettings(section: .system) }
         bridge.openSystemReport = { [weak self] in self?.openSystemReport() }
         bridge.clearClipboardHistory = { [weak self] in self?.clipboard.clearHistory() }
@@ -130,6 +179,9 @@ final class AppController: NSObject {
     }
 
     private func applySettings() {
+        updater.settingsDidChange()
+        crashReporter.settingsDidChange()
+        guard areModulesStarted else { return }
         for module in modules {
             let shouldRun = settings.isModuleEnabled(module.identifier)
             let isRunning = runningModuleIdentifiers.contains(module.identifier)
@@ -147,8 +199,6 @@ final class AppController: NSObject {
                 module.settingsDidChange()
             }
         }
-        updater.settingsDidChange()
-        crashReporter.settingsDidChange()
         updateChevronIcon()
     }
 
@@ -163,6 +213,7 @@ final class AppController: NSObject {
     }
 
     private func createChevron() {
+        guard chevronItem == nil else { return }
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         item.autosaveName = "toolbelt.chevron"
         item.button?.imagePosition = .imageLeading
@@ -190,7 +241,9 @@ final class AppController: NSObject {
         if !crashReporter.pending.isEmpty {
             title.append(NSAttributedString(string: " ●", attributes: [.font: dotFont, .foregroundColor: NSColor.systemOrange]))
         }
-        button.attributedTitle = title
+        if button.attributedTitle != title {
+            button.attributedTitle = title
+        }
     }
 
     private func inlineTitle() -> NSAttributedString {

@@ -1,53 +1,5 @@
 import AppKit
 
-struct ClaudeUsageWindow: Decodable {
-    let percent: Int?
-    let resetsAt: String?
-
-    var resetDate: Date? {
-        resetsAt.flatMap(ClaudeAccountsModule.parseDate)
-    }
-
-    var currentPercent: Int? {
-        if let resetDate, resetDate <= Date() {
-            return 0
-        }
-        return percent
-    }
-}
-
-struct ClaudeAccountSummary: Decodable, Identifiable {
-    let account: String
-    let alias: String
-    let label: String
-    let primary: Bool
-    let active: Bool
-    let configured: Bool
-    let configDir: String
-    let email: String?
-    let fiveHour: ClaudeUsageWindow
-    let sevenDay: ClaudeUsageWindow
-    let usageFetchedAtMs: Double?
-
-    var id: String { account }
-
-    var emailOrPlaceholder: String { email ?? String(localized: "sem login") }
-
-    var configFilePath: String {
-        primary ? NSString(string: "~/.claude.json").expandingTildeInPath : configDir + "/.claude.json"
-    }
-
-    var shortName: String {
-        if !alias.isEmpty {
-            return alias
-        }
-        if let email, let localPart = email.split(separator: "@").first {
-            return String(localPart)
-        }
-        return String(localized: "Conta \(account)")
-    }
-}
-
 enum AccountBadge {
     static func image(for account: String, diameter: CGFloat = 16) -> NSImage {
         let color = NSColor(hex: AppSettings.shared.values.claude.colorHex(for: account))
@@ -70,17 +22,6 @@ enum AccountBadge {
     }
 }
 
-private struct LatestSession: Decodable {
-    let sessionId: String
-    let cwd: String?
-}
-
-private struct StatusReport: Decodable {
-    let active: String
-    let accounts: [ClaudeAccountSummary]
-    let latestSession: LatestSession?
-}
-
 final class ClaudeAccountsModule: NSObject, ToolbeltModule, NSMenuDelegate {
     let identifier = "claudeAccounts"
     let title = String(localized: "Contas do Claude")
@@ -89,25 +30,29 @@ final class ClaudeAccountsModule: NSObject, ToolbeltModule, NSMenuDelegate {
 
     private static let maximumTitleLength = 12
 
-    private let accountsCommand = CommandLineTool.path("cca")
+    private let files = ClaudeAccountFiles()
+    private let readingQueue = DispatchQueue(label: "dev.oconde.toolbelt.claude-accounts", qos: .userInitiated)
     private var statusItem: NSStatusItem?
     private let menu = NSMenu()
-    private var report: StatusReport?
+    private var report = ClaudeStatusReport()
+    private var isRunning = false
     private var resetTimer: Timer?
     private var fileWatchers: [String: FileWatcher] = [:]
     private var hotKeyIdentifiers: [UInt32] = []
     private var registeredShortcuts: [String: KeyCombo] = [:]
     var onOpenSettings: (() -> Void)?
     var onChange: (() -> Void)?
+    var onCommandFinished: ((CommandLineToolError?) -> Void)?
 
-    var activeAccount: ClaudeAccountSummary? { accounts.first { $0.active } }
+    var activeAccount: ClaudeAccountSummary? { report.activeAccount }
 
-    var accounts: [ClaudeAccountSummary] { report?.accounts ?? [] }
+    var accounts: [ClaudeAccountSummary] { report.accounts }
 
     func start() {
+        isRunning = true
         menu.delegate = self
         applyStatusItemVisibility()
-        refresh()
+        refresh(includingLatestSession: true)
         registerTerminalShortcuts()
     }
 
@@ -144,6 +89,7 @@ final class ClaudeAccountsModule: NSObject, ToolbeltModule, NSMenuDelegate {
     }
 
     func stop() {
+        isRunning = false
         resetTimer?.invalidate()
         fileWatchers.removeAll()
         hotKeyIdentifiers.forEach(HotKeyCenter.shared.unregister)
@@ -165,24 +111,37 @@ final class ClaudeAccountsModule: NSObject, ToolbeltModule, NSMenuDelegate {
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
-        refresh()
+        rebuildMenu()
+        refresh(includingLatestSession: true)
     }
 
-    func refresh() {
-        report = loadReport()
-        updateTitle()
-        rebuildMenu()
+    func refresh(includingLatestSession: Bool = false) {
+        readingQueue.async { [weak self, files] in
+            let fresh = files.report(includingLatestSession: includingLatestSession)
+            DispatchQueue.main.async {
+                self?.apply(fresh, keepsLatestSession: !includingLatestSession)
+            }
+        }
+    }
+
+    private func apply(_ fresh: ClaudeStatusReport, keepsLatestSession: Bool) {
+        guard isRunning else { return }
+        var fresh = fresh
+        if keepsLatestSession {
+            fresh.latestSession = report.latestSession
+        }
+        let changed = fresh != report
+        report = fresh
         watchAccountFiles()
         scheduleResetRefresh()
+        guard changed else { return }
+        updateTitle()
+        rebuildMenu()
         onChange?()
     }
 
     private func watchAccountFiles() {
-        let stateDirectory = NSString(string: "~/.config/claude-accounts").expandingTildeInPath
-        var paths = Set([stateDirectory + "/active", stateDirectory + "/accounts.json"])
-        for account in accounts {
-            paths.insert(account.configFilePath)
-        }
+        let paths = files.watchedPaths(for: accounts)
         for path in fileWatchers.keys where !paths.contains(path) {
             fileWatchers[path] = nil
         }
@@ -209,14 +168,8 @@ final class ClaudeAccountsModule: NSObject, ToolbeltModule, NSMenuDelegate {
     }
 
     func use(_ account: String) {
-        runAccountsCommand(["use", account])
+        files.activate(account)
         refresh()
-    }
-
-    func switchAccount() {
-        guard let report, report.accounts.count > 1,
-              let index = report.accounts.firstIndex(where: { $0.active }) else { return }
-        use(report.accounts[(index + 1) % report.accounts.count].account)
     }
 
     func login(_ account: String) {
@@ -224,51 +177,34 @@ final class ClaudeAccountsModule: NSObject, ToolbeltModule, NSMenuDelegate {
     }
 
     func rename(_ account: String, alias: String) {
-        runAccountsCommand(["rename", account] + (alias.isEmpty ? [] : [alias]))
-        refresh()
+        change(["rename", account] + (alias.isEmpty ? [] : [alias]))
     }
 
     func addAccount(alias: String) {
-        runAccountsCommand(["add"] + (alias.isEmpty ? [] : [alias]))
-        refresh()
+        change(["add"] + (alias.isEmpty ? [] : [alias]))
     }
 
     func remove(_ account: String) {
-        runAccountsCommand(["remove", account])
-        refresh()
+        change(["remove", account])
     }
 
-    private func loadReport() -> StatusReport? {
-        guard let output = runAccountsCommand(["status", "--json"]) else { return nil }
-        return try? JSONDecoder().decode(StatusReport.self, from: output)
-    }
-
-    @discardableResult
-    private func runAccountsCommand(_ arguments: [String]) -> Data? {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: accountsCommand)
-        process.arguments = arguments
-        let pipe = Pipe()
-        process.standardOutput = pipe
-        process.standardError = FileHandle.nullDevice
-        do {
-            try process.run()
-        } catch {
-            NSLog("Toolbelt: cca failed to start: \(error)")
-            return nil
+    private func change(_ arguments: [String]) {
+        CommandLineTool.run("cca", arguments: arguments) { [weak self] result in
+            self?.refresh()
+            switch result {
+            case .success: self?.onCommandFinished?(nil)
+            case .failure(let error): self?.onCommandFinished?(error)
+            }
         }
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        return process.terminationStatus == 0 ? data : nil
     }
 
     private func updateTitle() {
         guard let button = statusItem?.button else { return }
-        guard let report, let active = report.accounts.first(where: { $0.active }) else {
+        guard let active = report.activeAccount else {
             let image = NSImage(systemSymbolName: "sparkle", accessibilityDescription: "Claude")
             image?.isTemplate = true
             button.image = image
-            button.title = " ?"
+            button.title = ""
             return
         }
         button.image = AccountBadge.image(for: active.account)
@@ -290,12 +226,12 @@ final class ClaudeAccountsModule: NSObject, ToolbeltModule, NSMenuDelegate {
 
     private func rebuildMenu() {
         menu.removeAllItems()
-        guard let report else {
-            menu.addItem(disabledMenuItem(String(localized: "Não consegui rodar o cca")))
+        guard !report.accounts.isEmpty else {
+            menu.addItem(disabledMenuItem(String(localized: "Lendo as contas do Claude Code…")))
             return
         }
 
-        if let active = report.accounts.first(where: { $0.active }) {
+        if let active = report.activeAccount {
             let header = disabledMenuItem(String(localized: "Ativa agora: \(active.shortName)"))
             header.image = AccountBadge.image(for: active.account)
             menu.addItem(header)
@@ -330,8 +266,8 @@ final class ClaudeAccountsModule: NSObject, ToolbeltModule, NSMenuDelegate {
         terminalItem.image = NSImage(systemSymbolName: "terminal", accessibilityDescription: nil)
         menu.addItem(terminalItem)
 
-        if let session = report.latestSession, let cwd = session.cwd {
-            menu.addItem(disabledMenuItem(String(localized: "Última conversa: ") + (cwd as NSString).abbreviatingWithTildeInPath))
+        if let session = report.latestSession {
+            menu.addItem(disabledMenuItem(String(localized: "Última conversa: ") + (session.workingDirectory as NSString).abbreviatingWithTildeInPath))
             let resumeItem = NSMenuItem(title: String(localized: "Retomar última conversa em"), action: nil, keyEquivalent: "")
             let resumeMenu = NSMenu()
             for account in report.accounts where account.email != nil {
@@ -370,16 +306,10 @@ final class ClaudeAccountsModule: NSObject, ToolbeltModule, NSMenuDelegate {
     }
 
     private func resetSuffix(_ isoDate: String?) -> String {
-        guard let isoDate, let date = Self.parseDate(isoDate), date > Date() else { return "" }
+        guard let isoDate, let date = ClaudeUsageWindow.parseDate(isoDate), date > Date() else { return "" }
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
         return String(localized: " (zera \(formatter.string(from: date)))")
-    }
-
-    static func parseDate(_ value: String) -> Date? {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return formatter.date(from: value) ?? ISO8601DateFormatter().date(from: value)
     }
 
     static func relativeAge(_ milliseconds: Double) -> String {

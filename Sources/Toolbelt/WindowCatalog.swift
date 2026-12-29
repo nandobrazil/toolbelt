@@ -6,15 +6,31 @@ private func axElementWindowIdentifier(_ element: AXUIElement, _ identifier: Uns
 @_silgen_name("GetProcessForPID")
 private func processSerialNumber(for processIdentifier: pid_t, _ serialNumber: UnsafeMutablePointer<ProcessSerialNumber>) -> OSStatus
 
+enum WindowIdentity {
+    static func identifier(of element: AXUIElement) -> CGWindowID? {
+        var identifier: CGWindowID = 0
+        guard axElementWindowIdentifier(element, &identifier) == .success, identifier != 0 else { return nil }
+        return identifier
+    }
+}
+
 struct SwitchableWindow {
+    enum State: Equatable {
+        case visible
+        case otherSpace
+        case hidden
+        case minimized
+    }
+
     let windowID: CGWindowID
     let processIdentifier: pid_t
-    let element: AXUIElement
+    let element: AXUIElement?
     let title: String
     let applicationName: String
     let icon: NSImage?
-    let isMinimized: Bool
-    let frame: CGRect
+    let state: State
+
+    var isMinimized: Bool { state == .minimized }
 
     var displayTitle: String {
         title.isEmpty ? applicationName : title
@@ -25,21 +41,26 @@ struct SwitchableWindow {
         return applicationName.range(of: query, options: options) != nil || title.range(of: query, options: options) != nil
     }
 
-    func minimize() -> SwitchableWindow {
-        AXUIElementSetAttributeValue(element, kAXMinimizedAttribute as CFString, kCFBooleanTrue)
-        return SwitchableWindow(
+    func inState(_ state: State) -> SwitchableWindow {
+        SwitchableWindow(
             windowID: windowID,
             processIdentifier: processIdentifier,
             element: element,
             title: title,
             applicationName: applicationName,
             icon: icon,
-            isMinimized: true,
-            frame: frame
+            state: state
         )
     }
 
+    func minimize() -> SwitchableWindow {
+        guard let element else { return self }
+        AXUIElementSetAttributeValue(element, kAXMinimizedAttribute as CFString, kCFBooleanTrue)
+        return inState(.minimized)
+    }
+
     func close() {
+        guard let element else { return }
         var button: CFTypeRef?
         guard AXUIElementCopyAttributeValue(element, kAXCloseButtonAttribute as CFString, &button) == .success,
               let button, CFGetTypeID(button) == AXUIElementGetTypeID() else { return }
@@ -47,10 +68,20 @@ struct SwitchableWindow {
     }
 
     func focus() {
-        if isMinimized {
+        if state == .hidden {
+            NSRunningApplication(processIdentifier: processIdentifier)?.unhide()
+        }
+        if isMinimized, let element {
             AXUIElementSetAttributeValue(element, kAXMinimizedAttribute as CFString, kCFBooleanFalse)
         }
-        if !WindowServerFocus.bringToFront(windowID: windowID, processIdentifier: processIdentifier) {
+        let isFocused = WindowServerFocus.bringToFront(windowID: windowID, processIdentifier: processIdentifier)
+        guard let element else {
+            if !isFocused {
+                NSRunningApplication(processIdentifier: processIdentifier)?.activate()
+            }
+            return
+        }
+        if !isFocused {
             let application = AXUIElementCreateApplication(processIdentifier)
             AXUIElementSetAttributeValue(application, kAXFrontmostAttribute as CFString, kCFBooleanTrue)
         }
@@ -107,8 +138,9 @@ private enum WindowServerFocus {
 enum WindowCatalog {
     private static let messagingTimeout: Float = 0.15
     private static let minimumSide: CGFloat = 60
+    private static let minimumDistantSize = CGSize(width: 200, height: 150)
 
-    static func windows(includingMinimized: Bool) -> [SwitchableWindow] {
+    static func windows(includingMinimized: Bool, includingOtherSpaces: Bool) -> [SwitchableWindow] {
         let ownProcess = ProcessInfo.processInfo.processIdentifier
         let applications = NSWorkspace.shared.runningApplications.filter {
             $0.activationPolicy == .regular && $0.processIdentifier != ownProcess && !$0.isTerminated
@@ -124,13 +156,57 @@ enum WindowCatalog {
             lock.unlock()
         }
 
-        let all = perApplication.flatMap { $0 }
+        let all = uniqueWindows(perApplication.flatMap { $0 })
         let visible = all
             .filter { !$0.isMinimized && onScreenOrder[$0.windowID] != nil }
             .sorted { (onScreenOrder[$0.windowID] ?? .max) < (onScreenOrder[$1.windowID] ?? .max) }
-        guard includingMinimized else { return visible }
-        let minimized = all.filter { $0.isMinimized }
-        return visible + minimized
+        let offScreen = all.filter { !$0.isMinimized && onScreenOrder[$0.windowID] == nil }
+        let minimized = includingMinimized ? all.filter { $0.isMinimized } : []
+        guard includingOtherSpaces else { return visible + minimized }
+        let known = Set(all.map(\.windowID))
+        let distant = distantWindows(of: applications, excluding: known)
+        return visible + located(offScreen, among: applications) + distant + minimized
+    }
+
+    static func uniqueWindows(_ windows: [SwitchableWindow]) -> [SwitchableWindow] {
+        var seen: Set<CGWindowID> = []
+        return windows.filter { seen.insert($0.windowID).inserted }
+    }
+
+    private static func located(_ windows: [SwitchableWindow], among applications: [NSRunningApplication]) -> [SwitchableWindow] {
+        let hiddenProcesses = Set(applications.filter(\.isHidden).map(\.processIdentifier))
+        return windows.compactMap { window in
+            if hiddenProcesses.contains(window.processIdentifier) {
+                return window.inState(.hidden)
+            }
+            return WindowSpaces.isAssignedToSpace(window.windowID) ? window.inState(.otherSpace) : nil
+        }
+    }
+
+    private static func distantWindows(of applications: [NSRunningApplication], excluding known: Set<CGWindowID>) -> [SwitchableWindow] {
+        let applicationsByProcess = Dictionary(applications.map { ($0.processIdentifier, $0) }, uniquingKeysWith: { first, _ in first })
+        let windows = CGWindowListCopyWindowInfo([.optionAll, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+        return windows.compactMap { window in
+            guard (window[kCGWindowLayer as String] as? Int) == 0,
+                  (window[kCGWindowIsOnscreen as String] as? Bool) != true,
+                  ((window[kCGWindowAlpha as String] as? Double) ?? 0) > 0,
+                  let identifier = window[kCGWindowNumber as String] as? CGWindowID, !known.contains(identifier),
+                  let processIdentifier = window[kCGWindowOwnerPID as String] as? pid_t,
+                  let application = applicationsByProcess[processIdentifier], !application.isHidden,
+                  let bounds = window[kCGWindowBounds as String] as? NSDictionary,
+                  let frame = CGRect(dictionaryRepresentation: bounds),
+                  frame.width >= minimumDistantSize.width, frame.height >= minimumDistantSize.height,
+                  WindowSpaces.isAssignedToSpace(identifier) else { return nil }
+            return SwitchableWindow(
+                windowID: identifier,
+                processIdentifier: processIdentifier,
+                element: nil,
+                title: window[kCGWindowName as String] as? String ?? "",
+                applicationName: application.localizedName ?? "App",
+                icon: application.icon,
+                state: .otherSpace
+            )
+        }
     }
 
     static func frontWindowID(of processIdentifier: pid_t) -> CGWindowID? {
@@ -161,8 +237,8 @@ enum WindowCatalog {
               let elements = value as? [AXUIElement] else { return [] }
         let name = application.localizedName ?? "App"
         return elements.compactMap { element in
-            var identifier: CGWindowID = 0
-            guard axElementWindowIdentifier(element, &identifier) == .success, identifier != 0 else { return nil }
+            AXUIElementSetMessagingTimeout(element, messagingTimeout)
+            guard let identifier = WindowIdentity.identifier(of: element) else { return nil }
             let subrole = stringAttribute(element, kAXSubroleAttribute) ?? ""
             guard subrole == kAXStandardWindowSubrole || subrole == kAXDialogSubrole else { return nil }
             let frame = frameOf(element)
@@ -174,8 +250,7 @@ enum WindowCatalog {
                 title: stringAttribute(element, kAXTitleAttribute) ?? "",
                 applicationName: name,
                 icon: application.icon,
-                isMinimized: boolAttribute(element, kAXMinimizedAttribute),
-                frame: frame
+                state: boolAttribute(element, kAXMinimizedAttribute) ? .minimized : .visible
             )
         }
     }

@@ -29,40 +29,32 @@ final class SystemReportModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
     @Published var includesDisk = false
-
-    private let command = CommandLineTool.path("macscan")
+    @Published var isPythonMissing = false
 
     func load(includingDisk: Bool = false) {
         guard !isLoading else { return }
         isLoading = true
         errorMessage = nil
         includesDisk = includingDisk
-        let command = command
-        DispatchQueue.global(qos: .userInitiated).async {
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: command)
-            process.arguments = includingDisk ? ["--json", "--disk"] : ["--json"]
-            let output = Pipe()
-            process.standardOutput = output
-            process.standardError = FileHandle.nullDevice
-            var report: MacscanReport?
-            var failure: String?
+        isPythonMissing = false
+        CommandLineTool.run("macscan", arguments: ["--json"] + (includingDisk ? ["--disk"] : [])) { [weak self] result in
+            self?.finish(result)
+        }
+    }
+
+    private func finish(_ result: Result<Data, CommandLineToolError>) {
+        isLoading = false
+        switch result {
+        case .success(let data):
             do {
-                try process.run()
-                let data = output.fileHandleForReading.readDataToEndOfFile()
-                process.waitUntilExit()
                 report = try JSONDecoder().decode(MacscanReport.self, from: data)
             } catch {
-                failure = String(localized: "Não consegui rodar o macscan: \(error.localizedDescription)")
+                errorMessage = String(localized: "Não consegui ler o relatório: \(error.localizedDescription)")
             }
-            DispatchQueue.main.async {
-                self.isLoading = false
-                if let report {
-                    self.report = report
-                } else {
-                    self.errorMessage = failure
-                }
-            }
+        case .failure(.pythonMissing):
+            isPythonMissing = true
+        case .failure(let error):
+            errorMessage = String(localized: "Não consegui rodar o macscan: \(error.localizedDescription)")
         }
     }
 }
@@ -79,6 +71,9 @@ struct SystemReportView: View {
                     if let errorMessage = model.errorMessage {
                         Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)
+                    }
+                    if model.isPythonMissing {
+                        PythonMissingView()
                     }
                     if let report = model.report {
                         FindingsView(findings: report.findings)
@@ -122,7 +117,7 @@ struct SystemReportView: View {
             Button {
                 model.load(includingDisk: model.includesDisk)
             } label: {
-                Label("Atualizar", systemImage: "arrow.clockwise")
+                Label("Atualizar relatório", systemImage: "arrow.clockwise")
             }
             .disabled(model.isLoading)
         }
@@ -135,6 +130,22 @@ struct SystemReportView: View {
         let parts = generatedAt.split(separator: "T")
         guard parts.count == 2 else { return generatedAt }
         return String(parts[1].prefix(5))
+    }
+}
+
+private struct PythonMissingView: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Falta uma peça da Apple", systemImage: "shippingbox")
+                .font(.headline)
+            Text("O relatório usa o Python que vem nas Ferramentas de Linha de Comando da Apple. A instalação é gratuita, feita pelo próprio macOS, e leva alguns minutos. Depois, clique em Atualizar relatório.")
+                .foregroundStyle(.secondary)
+            Button("Instalar as ferramentas da Apple…", action: PythonRuntime.requestInstallation)
+                .buttonStyle(.borderedProminent)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.08)))
     }
 }
 

@@ -20,7 +20,7 @@ enum PanelSections {
         for account in accounts {
             let name = account.account
             let row = HoverRow { onUse(name) }
-            row.toolTip = account.active ? String(localized: "Conta ativa") : String(localized: "Usar esta conta")
+            row.toolTip = (account.active ? String(localized: "Conta ativa") : String(localized: "Usar esta conta")) + " · " + account.shortName
 
             let badge = NSImageView(image: AccountBadge.image(for: name, diameter: 18))
             badge.translatesAutoresizingMaskIntoConstraints = false
@@ -73,6 +73,10 @@ enum PanelSections {
             release = installing
             status = String(localized: "Instalando e reabrindo…")
             isActionable = false
+        case .failed(let message, let failed?):
+            release = failed
+            status = message
+            isActionable = true
         default:
             return nil
         }
@@ -171,9 +175,14 @@ enum PanelSections {
     static func system(snapshot: SystemSnapshot, onOpenReport: @escaping () -> Void) -> NSView {
         let stack = verticalStack()
         stack.addArrangedSubview(header(String(localized: "Sistema")))
+        stack.widthAnchor.constraint(greaterThanOrEqualToConstant: width).isActive = true
+        func addMeter(_ meter: NSView) {
+            stack.addArrangedSubview(inset(meter))
+            meter.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -HoverRow.horizontalInset * 2).isActive = true
+        }
 
         let memoryRatio = snapshot.memoryUsedRatio
-        stack.addArrangedSubview(meterRow(
+        addMeter(meterRow(
             title: String(localized: "Memória"),
             value: String(localized: "\(ByteFormat.memory(snapshot.memoryUsed)) de \(ByteFormat.memory(snapshot.memoryTotal))"),
             ratio: memoryRatio,
@@ -182,10 +191,10 @@ enum PanelSections {
         let swap = NSTextField(labelWithString: String(localized: "Swap \(ByteFormat.memory(snapshot.swapUsed)) · pressão \(snapshot.pressureTitle)"))
         swap.font = .systemFont(ofSize: 11)
         swap.textColor = .secondaryLabelColor
-        stack.addArrangedSubview(swap)
+        stack.addArrangedSubview(inset(swap))
 
         let diskUsed = 1 - snapshot.diskFreeRatio
-        stack.addArrangedSubview(meterRow(
+        addMeter(meterRow(
             title: String(localized: "Disco"),
             value: String(localized: "\(ByteFormat.storage(snapshot.diskFree)) livres"),
             ratio: diskUsed,
@@ -193,6 +202,7 @@ enum PanelSections {
         ))
 
         let report = HoverRow(handler: onOpenReport)
+        report.toolTip = String(localized: "Relatório do Mac")
         let label = NSTextField(labelWithString: String(localized: "Relatório completo (macscan)…"))
         label.font = .systemFont(ofSize: 12)
         let icon = NSImageView(image: NSImage(systemSymbolName: "doc.text.magnifyingglass", accessibilityDescription: nil) ?? NSImage())
@@ -203,6 +213,19 @@ enum PanelSections {
         stack.addArrangedSubview(report)
         report.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         return stack
+    }
+
+    private static func inset(_ view: NSView) -> NSView {
+        let container = NSView()
+        view.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(view)
+        NSLayoutConstraint.activate([
+            view.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: HoverRow.horizontalInset),
+            view.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -HoverRow.horizontalInset),
+            view.topAnchor.constraint(equalTo: container.topAnchor),
+            view.bottomAnchor.constraint(equalTo: container.bottomAnchor)
+        ])
+        return container
     }
 
     private static func meterRow(title: String, value: String, ratio: Double, color: NSColor) -> NSView {
@@ -223,7 +246,6 @@ enum PanelSections {
         stack.addArrangedSubview(meter)
         line.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         meter.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-        stack.widthAnchor.constraint(equalToConstant: width).isActive = true
         return stack
     }
 
@@ -268,6 +290,8 @@ private final class MeterView: NSView {
 }
 
 final class HoverRow: NSView {
+    static let horizontalInset: CGFloat = 6
+
     private let handler: () -> Void
 
     init(handler: @escaping () -> Void) {
@@ -286,8 +310,8 @@ final class HoverRow: NSView {
         content.translatesAutoresizingMaskIntoConstraints = false
         addSubview(content)
         NSLayoutConstraint.activate([
-            content.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
-            content.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
+            content.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Self.horizontalInset),
+            content.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.horizontalInset),
             content.topAnchor.constraint(equalTo: topAnchor, constant: 4),
             content.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4)
         ])
@@ -305,6 +329,17 @@ final class HoverRow: NSView {
 
     override func mouseExited(with event: NSEvent) {
         layer?.backgroundColor = nil
+    }
+
+    override func isAccessibilityElement() -> Bool { true }
+
+    override func accessibilityRole() -> NSAccessibility.Role? { .button }
+
+    override func accessibilityLabel() -> String? { toolTip }
+
+    override func accessibilityPerformPress() -> Bool {
+        handler()
+        return true
     }
 
     override func mouseUp(with event: NSEvent) {

@@ -10,7 +10,6 @@ struct PendingCrash: Identifiable {
 
     let id: String
     let kind: Kind
-    let title: String
     let occurredAt: Date
     let event: RadarEvent
     let release: String
@@ -236,7 +235,7 @@ final class CrashReporter: NSObject, ObservableObject {
             at: occurredAt,
             level: "fatal"
         )
-        return PendingCrash(id: identifier, kind: .crash, title: type, occurredAt: occurredAt, event: event, release: "\(appVersion)+\(appBuild)")
+        return PendingCrash(id: identifier, kind: .crash, occurredAt: occurredAt, event: event, release: "\(appVersion)+\(appBuild)")
     }
 
     private static func pendingHang(_ diagnostic: MXHangDiagnostic, endedAt: Date) -> PendingCrash? {
@@ -266,7 +265,7 @@ final class CrashReporter: NSObject, ObservableObject {
             at: endedAt,
             level: "error"
         )
-        return PendingCrash(id: identifier, kind: .hang, title: "Travamento de \(Int(seconds.rounded())) s", occurredAt: endedAt, event: event, release: "\(AppUpdater.currentVersion)+\(metadata.applicationBuildVersion)")
+        return PendingCrash(id: identifier, kind: .hang, occurredAt: endedAt, event: event, release: "\(AppUpdater.currentVersion)+\(metadata.applicationBuildVersion)")
     }
 }
 

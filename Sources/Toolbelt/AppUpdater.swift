@@ -35,7 +35,7 @@ enum UpdateState: Equatable {
     case available(UpdateRelease)
     case downloading(UpdateRelease)
     case installing(UpdateRelease)
-    case failed(String)
+    case failed(String, UpdateRelease?)
 }
 
 private struct UpdateFailure: Error {
@@ -50,6 +50,7 @@ final class AppUpdater: NSObject, ObservableObject {
     private static let installActionIdentifier = "toolbelt.update.install"
     private static let notificationIdentifier = "toolbelt.update.available"
     private static let checkInterval: TimeInterval = 24 * 60 * 60
+    private static let retryInterval: TimeInterval = 60 * 60
     private static let launchDelay: TimeInterval = 60
     private static let lastCheckKey = "updates.lastCheck"
     private static let notifiedVersionKey = "updates.notifiedVersion"
@@ -75,10 +76,11 @@ final class AppUpdater: NSObject, ObservableObject {
     private var checksAutomatically = AppSettings.shared.values.updates.checksAutomatically
 
     var availableRelease: UpdateRelease? {
-        if case .available(let release) = state {
-            return release
+        switch state {
+        case .available(let release): return release
+        case .failed(_, let release): return release
+        default: return nil
         }
-        return nil
     }
 
     var isBusy: Bool {
@@ -148,7 +150,7 @@ final class AppUpdater: NSObject, ObservableObject {
             return
         }
         guard FileManager.default.isWritableFile(atPath: destination.deletingLastPathComponent().path) else {
-            state = .failed(String(localized: "Sem permissão para trocar o app em \(destination.deletingLastPathComponent().path). Baixe pelo site."))
+            state = .failed(String(localized: "Sem permissão para trocar o app em \(destination.deletingLastPathComponent().path). Baixe pelo site."), release)
             NSWorkspace.shared.open(release.downloadPageURL)
             return
         }
@@ -198,14 +200,15 @@ final class AppUpdater: NSObject, ObservableObject {
     }
 
     private func finishCheck(_ result: Result<UpdateRelease, UpdateFailure>, userInitiated: Bool, previousState: UpdateState) {
-        let now = Date()
-        lastCheck = now
-        UserDefaults.standard.set(now, forKey: Self.lastCheckKey)
-        schedule(after: Self.checkInterval)
         switch result {
         case .failure(let failure):
-            state = userInitiated ? .failed(failure.message) : previousState
+            schedule(after: Self.retryInterval)
+            state = userInitiated ? .failed(failure.message, nil) : previousState
         case .success(let release):
+            let now = Date()
+            lastCheck = now
+            UserDefaults.standard.set(now, forKey: Self.lastCheckKey)
+            schedule(after: Self.checkInterval)
             guard release.isNewerThanRunningApp, release.supportsRunningSystem else {
                 state = .upToDate
                 return
@@ -222,7 +225,7 @@ final class AppUpdater: NSObject, ObservableObject {
     private func finishInstall(_ result: Result<URL, UpdateFailure>, release: UpdateRelease, destination: URL) {
         switch result {
         case .failure(let failure):
-            state = .failed(failure.message)
+            state = .failed(failure.message, release)
             CrashReporter.shared.record("update.install_failed", attrs: ["reason": .string(failure.message), "target": .string(release.version)])
         case .success(let preparedApp):
             state = .installing(release)
@@ -230,7 +233,7 @@ final class AppUpdater: NSObject, ObservableObject {
                 _ = try FileManager.default.replaceItemAt(destination, withItemAt: preparedApp)
             } catch {
                 NSLog("Toolbelt: update replace failed: \(error.localizedDescription)")
-                state = .failed(String(localized: "Não consegui trocar o app: \(error.localizedDescription)"))
+                state = .failed(String(localized: "Não consegui trocar o app: \(error.localizedDescription)"), release)
                 return
             }
             NSLog("Toolbelt: updated to \(release.version), relaunching")

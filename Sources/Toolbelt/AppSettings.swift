@@ -324,6 +324,7 @@ struct AppSwitcherSettings: Codable, Equatable {
     var isSameApplicationShortcutEnabled = true
     var showsKeyHints = true
     var includesMinimized = true
+    var includesOtherSpaces = true
     var showDelayMilliseconds = 120
     var iconSize = 64
     var showsThumbnails = false
@@ -340,6 +341,7 @@ struct AppSwitcherSettings: Codable, Equatable {
         shortcut = (try? container.decodeIfPresent(KeyCombo.self, forKey: .shortcut)) ?? defaults.shortcut
         isShortcutEnabled = (try? container.decodeIfPresent(Bool.self, forKey: .isShortcutEnabled)) ?? defaults.isShortcutEnabled
         includesMinimized = (try? container.decodeIfPresent(Bool.self, forKey: .includesMinimized)) ?? defaults.includesMinimized
+        includesOtherSpaces = (try? container.decodeIfPresent(Bool.self, forKey: .includesOtherSpaces)) ?? defaults.includesOtherSpaces
         showDelayMilliseconds = (try? container.decodeIfPresent(Int.self, forKey: .showDelayMilliseconds)) ?? defaults.showDelayMilliseconds
         iconSize = (try? container.decodeIfPresent(Int.self, forKey: .iconSize)) ?? defaults.iconSize
     }
@@ -464,6 +466,14 @@ struct SettingsValues: Codable, Equatable {
     }
 }
 
+enum ModuleDefaults {
+    private static let hasClaudeCode = OffscreenRendering.isActive || ClaudeAccountFiles().isClaudeCodeInstalled
+
+    static func isEnabled(_ identifier: String) -> Bool {
+        identifier == SettingsSection.claude.moduleIdentifier ? hasClaudeCode : true
+    }
+}
+
 final class AppSettings: ObservableObject {
     static var storage = UserDefaults.standard
     static let shared = AppSettings()
@@ -493,7 +503,7 @@ final class AppSettings: ObservableObject {
     }
 
     func isModuleEnabled(_ identifier: String) -> Bool {
-        values.enabledModules[identifier] ?? true
+        values.enabledModules[identifier] ?? ModuleDefaults.isEnabled(identifier)
     }
 
     func setModule(_ identifier: String, enabled: Bool) {
@@ -509,6 +519,7 @@ final class AppSettings: ObservableObject {
 enum LaunchAtLogin {
     private static let legacyLabel = "dev.oconde.toolbelt"
     private static let configuredKey = "launchAtLogin.configured"
+    private static let pendingWelcomeKey = "welcome.pending"
     private static let registeredPathKey = "launchAtLogin.bundlePath"
 
     private static var legacyAgentURL: URL {
@@ -518,6 +529,18 @@ enum LaunchAtLogin {
 
     static var isEnabled: Bool {
         OffscreenRendering.isActive || SMAppService.mainApp.status == .enabled
+    }
+
+    static func isWelcomeNeeded(defaults: UserDefaults = .standard) -> Bool {
+        let isNewInstall = !defaults.bool(forKey: configuredKey) && !FileManager.default.fileExists(atPath: legacyAgentURL.path)
+        if isNewInstall {
+            defaults.set(true, forKey: pendingWelcomeKey)
+        }
+        return defaults.bool(forKey: pendingWelcomeKey)
+    }
+
+    static func finishWelcome(defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: pendingWelcomeKey)
     }
 
     static func setEnabled(_ enabled: Bool) {

@@ -26,6 +26,8 @@ struct SystemSnapshot: Equatable {
 }
 
 enum SystemMetrics {
+    private static let host = mach_host_self()
+
     static func snapshot() -> SystemSnapshot {
         var snapshot = SystemSnapshot()
         readMemory(into: &snapshot)
@@ -41,7 +43,7 @@ enum SystemMetrics {
         var count = mach_msg_type_number_t(MemoryLayout<vm_statistics64_data_t>.stride / MemoryLayout<integer_t>.stride)
         let result = withUnsafeMutablePointer(to: &statistics) { pointer in
             pointer.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { rebound in
-                host_statistics64(mach_host_self(), HOST_VM_INFO64, rebound, &count)
+                host_statistics64(host, HOST_VM_INFO64, rebound, &count)
             }
         }
         guard result == KERN_SUCCESS else { return }

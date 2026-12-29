@@ -79,6 +79,9 @@ enum LandingScreenshots {
             save("settings-\(section.rawValue)", snapshot(swiftUI: view, size: NSSize(width: settingsPageWidth, height: height), trimsBottom: !isAbout))
         }
 
+        let welcome = WelcomeView(settings: AppSettings.shared, bridge: bridge, onFinish: {})
+        save("welcome", snapshot(swiftUI: welcome, size: WelcomeView.size, trimsBottom: false))
+
         suite.removePersistentDomain(forName: settingsSuite)
         temporaryDirectories.forEach { try? FileManager.default.removeItem(at: $0) }
         print("rendered \(written.count) screenshots into \(directory.path): \(written.joined(separator: ", "))")
@@ -102,14 +105,18 @@ enum LandingScreenshots {
             ]
         }
 
-        var windows: [(path: String, application: String, title: String)] {
+        var clipboardSources: [String] {
+            ["Terminal", "Safari", "Mail", "Safari", text("Notas", "Notes")]
+        }
+
+        var windows: [(path: String, application: String, title: String, state: SwitchableWindow.State)] {
             [
-                ("/Applications/Safari.app", "Safari", "Toolbelt — toolbelt.oconde.dev"),
-                ("/System/Applications/Utilities/Terminal.app", "Terminal", "toolbelt — zsh — 120×32"),
-                ("/System/Applications/Notes.app", text("Notas", "Notes"), text("Ideias para o Toolbelt", "Toolbelt ideas")),
-                ("/System/Applications/Mail.app", "Mail", text("Caixa de Entrada", "Inbox")),
-                ("/System/Applications/Calendar.app", text("Calendário", "Calendar"), text("Outubro de 2026", "October 2026")),
-                ("/System/Library/CoreServices/Finder.app", "Finder", text("Transferências", "Downloads"))
+                ("/Applications/Safari.app", "Safari", "Toolbelt — toolbelt.oconde.dev", .visible),
+                ("/System/Applications/Utilities/Terminal.app", "Terminal", "toolbelt — zsh — 120×32", .visible),
+                ("/System/Applications/Notes.app", text("Notas", "Notes"), text("Ideias para o Toolbelt", "Toolbelt ideas"), .visible),
+                ("/System/Applications/Mail.app", "Mail", text("Caixa de Entrada", "Inbox"), .visible),
+                ("/System/Applications/Calendar.app", text("Calendário", "Calendar"), text("Dezembro de 2026", "December 2026"), .otherSpace),
+                ("/System/Library/CoreServices/Finder.app", "Finder", text("Transferências", "Downloads"), .minimized)
             ]
         }
 
@@ -190,13 +197,17 @@ enum LandingScreenshots {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let store = ClipboardStore(directory: directory)
         let texts = samples.clipboardTexts
-        for text in texts.dropFirst().reversed() {
-            store.addText(text)
+        let sources = samples.clipboardSources
+        for (text, source) in zip(texts, sources).dropFirst().reversed() {
+            store.addText(text, sourceApplication: source)
+        }
+        if let pinned = store.entries.last {
+            store.togglePin(pinned)
         }
         if let image = sampleScreenshotPNG() {
             store.addImage(pngData: image)
         }
-        store.addText(texts[0])
+        store.addText(texts[0], sourceApplication: sources[0])
         let picker = ClipboardPicker(store: store)
         keptAlive.append(picker)
         temporaryDirectories.append(directory)
@@ -212,8 +223,7 @@ enum LandingScreenshots {
                 title: item.title,
                 applicationName: item.application,
                 icon: samples.icon(item.path),
-                isMinimized: false,
-                frame: .zero
+                state: item.state
             )
         }
         let panel = SwitcherPanel()
@@ -226,7 +236,7 @@ enum LandingScreenshots {
             cachedThumbnails: [:],
             footer: AppSwitcherModule.keyHints,
             emptyMessage: nil,
-            availableWidth: 1440
+            available: CGSize(width: 1440, height: 875)
         )
     }
 

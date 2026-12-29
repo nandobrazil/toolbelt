@@ -2,7 +2,7 @@ import AppKit
 
 enum WindowLayout: String, CaseIterable, Identifiable {
     case leftHalf, rightHalf, topHalf, bottomHalf
-    case maximize, center
+    case maximize, center, restore
     case firstThird, centerThird, lastThird, firstTwoThirds, lastTwoThirds
     case topLeft, topRight, bottomLeft, bottomRight
     case nextDisplay, previousDisplay
@@ -17,6 +17,7 @@ enum WindowLayout: String, CaseIterable, Identifiable {
         case .bottomHalf: return String(localized: "Metade de baixo")
         case .maximize: return String(localized: "Maximizar")
         case .center: return String(localized: "Centralizar")
+        case .restore: return String(localized: "Voltar ao tamanho anterior")
         case .firstThird: return String(localized: "Primeiro terço")
         case .centerThird: return String(localized: "Terço do meio")
         case .lastThird: return String(localized: "Último terço")
@@ -41,6 +42,7 @@ enum WindowLayout: String, CaseIterable, Identifiable {
         case .bottomHalf: return KeyCombo(keyCode: 125, modifiers: controlOption)
         case .maximize: return KeyCombo(keyCode: 36, modifiers: controlOption)
         case .center: return KeyCombo(keyCode: 8, modifiers: controlOption)
+        case .restore: return KeyCombo(keyCode: 51, modifiers: controlOption)
         case .firstThird: return KeyCombo(keyCode: 2, modifiers: controlOption)
         case .centerThird: return KeyCombo(keyCode: 3, modifiers: controlOption)
         case .lastThird: return KeyCombo(keyCode: 5, modifiers: controlOption)
@@ -78,7 +80,7 @@ enum WindowLayout: String, CaseIterable, Identifiable {
         case .topRight: return CGRect(x: screen.midX, y: screen.midY, width: halfWidth, height: halfHeight)
         case .bottomLeft: return CGRect(x: screen.minX, y: screen.minY, width: halfWidth, height: halfHeight)
         case .bottomRight: return CGRect(x: screen.midX, y: screen.minY, width: halfWidth, height: halfHeight)
-        case .nextDisplay, .previousDisplay: return window
+        case .nextDisplay, .previousDisplay, .restore: return window
         }
     }
 }
@@ -92,6 +94,7 @@ final class WindowLayoutModule: ToolbeltModule {
 
     private var hotKeyIdentifiers: [UInt32] = []
     private var registeredSettings: WindowSettings?
+    private var frameMemory = WindowFrameMemory()
     private var settings: WindowSettings { AppSettings.shared.values.windows }
 
     func start() {
@@ -146,6 +149,18 @@ final class WindowLayoutModule: ToolbeltModule {
             return
         }
         guard let window = FocusedWindow.current(), let windowFrame = window.frame else { return }
+        let windowID = WindowIdentity.identifier(of: window.element)
+        if layout == .restore {
+            guard let windowID, let original = frameMemory.original(of: windowID) else { return }
+            window.setFrame(original)
+            frameMemory.forget(windowID)
+            return
+        }
+        defer {
+            if let windowID, let currentFrame = window.frame {
+                frameMemory.record(window: windowID, before: windowFrame, after: currentFrame)
+            }
+        }
         let screens = NSScreen.screens
         guard let currentScreen = Self.screen(containing: windowFrame, among: screens) else { return }
 

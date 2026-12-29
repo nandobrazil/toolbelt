@@ -8,7 +8,7 @@ final class AppSwitcherModule: ToolbeltModule {
     let requiresAccessibility = true
 
     static let keyHints = String(localized: "W fechar · M minimizar · H esconder app · Q fechar app · / buscar")
-    private static let cachedThumbnailSize = CGSize(width: 204, height: 130)
+    static let cachedThumbnailSize = CGSize(width: 204, height: SwitcherGrid.thumbnailHeight)
 
     private let panel = SwitcherPanel()
     private let thumbnailCache = ThumbnailCache()
@@ -125,7 +125,10 @@ final class AppSwitcherModule: ToolbeltModule {
     }
 
     private func begin(step: Int, sameApplication: Bool) {
-        var found = WindowCatalog.windows(includingMinimized: settings.includesMinimized)
+        var found = WindowCatalog.windows(
+            includingMinimized: settings.includesMinimized,
+            includingOtherSpaces: settings.includesOtherSpaces
+        )
         if sameApplication, let frontmost = NSWorkspace.shared.frontmostApplication?.processIdentifier {
             found = found.filter { $0.processIdentifier == frontmost }
         }
@@ -237,6 +240,7 @@ final class AppSwitcherModule: ToolbeltModule {
             render(capturingLiveThumbnails: false)
         case "w":
             performOnSelection { window in
+                guard window.element != nil else { return window }
                 window.close()
                 return nil
             }
@@ -346,14 +350,8 @@ private final class SwitcherWindow: NSPanel {
 }
 
 final class SwitcherPanel {
-    private static let tileWidth: CGFloat = 132
-    private static let tileSpacing: CGFloat = 8
-    private static let padding: CGFloat = 14
     private static let footerHeight: CGFloat = 22
     private static let minimumWidth: CGFloat = 420
-
-    private static let thumbnailTileWidth: CGFloat = 220
-    private static let thumbnailHeight: CGFloat = 130
 
     private static let hoverActivationDistance: CGFloat = 3
     private static let selectionAnimationDuration: TimeInterval = 0.14
@@ -394,7 +392,7 @@ final class SwitcherPanel {
             cachedThumbnails: cachedThumbnails,
             footer: footer,
             emptyMessage: emptyMessage,
-            availableWidth: bounds.width
+            available: bounds.size
         )
         let size = background.frame.size
 
@@ -417,12 +415,11 @@ final class SwitcherPanel {
         select(selectedIndex)
 
         guard showsThumbnails, capturesLiveThumbnails else { return }
-        let tileWidth = Self.thumbnailTileWidth
-        let tilesByWindow = Dictionary(uniqueKeysWithValues: zip(windows.map(\.windowID), tiles))
-        let visibleWindowIDs = windows.filter { !$0.isMinimized }.map(\.windowID)
+        let tilesByWindow = Dictionary(zip(windows.map(\.windowID), tiles), uniquingKeysWith: { first, _ in first })
+        let capturableWindowIDs = windows.filter { $0.state == .visible || $0.state == .otherSpace }.map(\.windowID)
         thumbnailTask = WindowThumbnails.capture(
-            windowIDs: visibleWindowIDs,
-            maximumSize: CGSize(width: tileWidth - 16, height: Self.thumbnailHeight)
+            windowIDs: capturableWindowIDs,
+            maximumSize: AppSwitcherModule.cachedThumbnailSize
         ) { identifier, image in
             tilesByWindow[identifier]?.thumbnail = image
             onLiveThumbnail(identifier, image)
@@ -437,18 +434,19 @@ final class SwitcherPanel {
         cachedThumbnails: [CGWindowID: NSImage],
         footer: String,
         emptyMessage: String?,
-        availableWidth: CGFloat
+        available: CGSize
     ) -> NSView {
-        let tileWidth = showsThumbnails ? Self.thumbnailTileWidth : Self.tileWidth
-        let tileHeight = showsThumbnails ? Self.thumbnailHeight + 48 : iconSize + 52
-        let maximumColumns = max(1, Int((availableWidth * 0.9 - Self.padding * 2 + Self.tileSpacing) / (tileWidth + Self.tileSpacing)))
-        let columns = max(1, min(windows.count, maximumColumns))
-        let rows = max(1, Int(ceil(Double(windows.count) / Double(columns))))
         let footerSpace = footer.isEmpty ? 0 : Self.footerHeight
-        let gridWidth = CGFloat(columns) * tileWidth + CGFloat(columns - 1) * Self.tileSpacing + Self.padding * 2
+        let grid = SwitcherGrid.fitting(
+            count: windows.count,
+            in: CGSize(width: available.width, height: available.height - footerSpace),
+            iconSize: iconSize,
+            showsThumbnails: showsThumbnails
+        )
+        let gridWidth = grid.contentSize.width + SwitcherGrid.padding * 2
+        let gridHeight = grid.contentSize.height
         let width = max(gridWidth, footer.isEmpty && emptyMessage == nil ? 0 : Self.minimumWidth)
-        let gridHeight = CGFloat(rows) * tileHeight + CGFloat(rows - 1) * Self.tileSpacing
-        let height = gridHeight + Self.padding * 2 + footerSpace
+        let height = gridHeight + SwitcherGrid.padding * 2 + footerSpace
         let gridOriginX = (width - gridWidth) / 2
 
         let background = OffscreenRendering.background(material: .hudWindow)
@@ -467,15 +465,15 @@ final class SwitcherPanel {
         selectedTileIndex = nil
 
         tiles = windows.enumerated().map { index, item in
-            let column = index % columns
-            let row = index / columns
+            let column = index % grid.columns
+            let row = index / grid.columns
             let frame = NSRect(
-                x: gridOriginX + Self.padding + CGFloat(column) * (tileWidth + Self.tileSpacing),
-                y: height - Self.padding - CGFloat(row + 1) * tileHeight - CGFloat(row) * Self.tileSpacing,
-                width: tileWidth,
-                height: tileHeight
+                x: gridOriginX + SwitcherGrid.padding + CGFloat(column) * (grid.tileSize.width + SwitcherGrid.spacing),
+                y: height - SwitcherGrid.padding - CGFloat(row + 1) * grid.tileSize.height - CGFloat(row) * SwitcherGrid.spacing,
+                width: grid.tileSize.width,
+                height: grid.tileSize.height
             )
-            let tile = SwitcherTile(frame: frame, window: item, iconSize: iconSize, thumbnailHeight: showsThumbnails ? Self.thumbnailHeight : nil) { [weak self] in
+            let tile = SwitcherTile(frame: frame, window: item, iconSize: grid.iconSize, thumbnailHeight: grid.thumbnailHeight) { [weak self] in
                 self?.onSelect?(index)
             }
             tile.onHover = { [weak self] in
@@ -492,7 +490,7 @@ final class SwitcherPanel {
             let label = NSTextField(labelWithString: emptyMessage)
             label.alignment = .center
             label.textColor = .secondaryLabelColor
-            label.frame = NSRect(x: 0, y: footerSpace + Self.padding + gridHeight / 2 - 10, width: width, height: 20)
+            label.frame = NSRect(x: 0, y: footerSpace + SwitcherGrid.padding + gridHeight / 2 - 10, width: width, height: 20)
             background.addSubview(label)
         }
 
@@ -596,10 +594,11 @@ private final class SwitcherTile: NSView {
         self.iconView = iconView
         iconView.image = window.icon
         iconView.imageScaling = .scaleProportionallyUpOrDown
-        if window.isMinimized {
+        if window.state != .visible {
             iconView.alphaValue = 0.55
         }
         addSubview(iconView)
+        addStateBadge(for: window.state)
 
         let titleLabel = NSTextField(wrappingLabelWithString: window.displayTitle)
         titleLabel.frame = NSRect(x: 6, y: 4, width: frame.width - 12, height: 36)
@@ -607,13 +606,28 @@ private final class SwitcherTile: NSView {
         titleLabel.font = .systemFont(ofSize: 11, weight: .medium)
         titleLabel.maximumNumberOfLines = 2
         titleLabel.lineBreakMode = .byTruncatingTail
-        titleLabel.textColor = window.isMinimized ? .secondaryLabelColor : .labelColor
+        titleLabel.textColor = window.state == .visible ? .labelColor : .secondaryLabelColor
         addSubview(titleLabel)
         toolTip = "\(window.applicationName) — \(window.displayTitle)"
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) is not supported")
+    }
+
+    private func addStateBadge(for state: SwitchableWindow.State) {
+        let badge: (symbol: String, description: String)
+        switch state {
+        case .visible: return
+        case .otherSpace: badge = ("macwindow.on.rectangle", String(localized: "Em outra mesa"))
+        case .hidden: badge = ("eye.slash", String(localized: "App escondido"))
+        case .minimized: badge = ("arrow.down.to.line", String(localized: "Minimizada"))
+        }
+        let view = NSImageView(image: NSImage(systemSymbolName: badge.symbol, accessibilityDescription: badge.description) ?? NSImage())
+        view.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 11, weight: .medium)
+        view.contentTintColor = .secondaryLabelColor
+        view.frame = NSRect(x: frame.width - 26, y: frame.height - 24, width: 18, height: 16)
+        addSubview(view)
     }
 
     override func mouseEntered(with event: NSEvent) {

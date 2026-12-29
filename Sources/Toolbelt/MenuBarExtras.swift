@@ -142,12 +142,13 @@ enum MenuBarExtras {
         return path.contains(".xpc") || path.contains("/XPCServices/") || path.contains("/Frameworks/")
     }
 
-    static func hasOpenPopup(for processIdentifier: pid_t) -> Bool {
+    static func overlayWindows(of processIdentifier: pid_t) -> Set<CGWindowID> {
         let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
-        return windows.contains { window in
-            (window[kCGWindowOwnerPID as String] as? pid_t) == processIdentifier
-                && ((window[kCGWindowLayer as String] as? Int) ?? 0) > 0
-        }
+        return Set(windows.compactMap { window in
+            guard (window[kCGWindowOwnerPID as String] as? pid_t) == processIdentifier,
+                  ((window[kCGWindowLayer as String] as? Int) ?? 0) > 0 else { return nil }
+            return window[kCGWindowNumber as String] as? CGWindowID
+        })
     }
 
     static func visibleAreaStart() -> CGFloat {
